@@ -1,8 +1,12 @@
 # ADR 0004: Host HabitOS on Railway Free, Vercel, and Supabase
 
-- **Status:** Accepted for the target architecture; live deployment is blocked
-  until the Railway workspace is switched from the expired Trial to the Free
-  plan and the Vercel CLI is logged in.
+- **Status:** Accepted and deployed 2026-12-09. Live instances:
+  frontend <https://habitos-psi-one.vercel.app> (Vercel project `habitos`),
+  backend <https://backend-production-a103055f.up.railway.app> (Railway
+  project `habitos-live`, service `backend`, Free plan), database Supabase
+  project `HabitOS` via the shared session pooler. See `PHASE_REPORT.md`
+  Phase 9 for the verification evidence and operational notes (Free project
+  limit, Supabase pause/restore).
 - **Date:** 2026-12-09
 - **Supersedes:** the previous single-container managed-PaaS deployment.
 

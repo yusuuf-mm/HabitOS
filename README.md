@@ -606,13 +606,13 @@ For detailed setup instructions, see the [CI/CD Setup Guide](.github/CI_CD_SETUP
 
 ## 🚀 Deployment
 
-> **Live link: not available yet.** The Railway workspace's Trial has expired and
-> must be switched to the Free plan (no card) at
-> <https://railway.com/workspace/plans>. The Vercel CLI is also logged out. The
-> repository, container, tests, and configuration are ready; only the two
-> account-level steps are outstanding.
+> **Live link:** <https://habitos-psi-one.vercel.app>
+> (frontend on Vercel; backend API on Railway Free at
+> <https://backend-production-a103055f.up.railway.app>; database on Supabase
+> Postgres). Deployed 2026-12-09; see [Phase 9](PHASE_REPORT.md) for the live
+> verification evidence.
 
-### Target architecture
+### Architecture (live)
 
 ```text
 Browser
@@ -622,6 +622,13 @@ Browser
         └── DATABASE_URL ──► Supabase Postgres
                               (shared session pooler, port 5432)
 ```
+
+Live instances:
+
+- Frontend: <https://habitos-psi-one.vercel.app> (Vercel project `habitos`)
+- Backend: <https://backend-production-a103055f.up.railway.app> (Railway
+  project `habitos-live`, service `backend`)
+- Database: Supabase project `HabitOS` via the shared session pooler
 
 - **Backend:** `backend/Dockerfile`, one Uvicorn worker, binds to `$PORT`.
   Railway's pre-deploy command runs `alembic upgrade head`; the container start
@@ -650,8 +657,9 @@ Backend (Railway):
 DATABASE_URL=postgresql+asyncpg://postgres.<PROJECT-REF>:<PASSWORD>@<POOLER-HOST>:5432/postgres
 SECRET_KEY=<at-least-32-random-characters>
 NVIDIA_API_KEY=<server-side key>
-CORS_ORIGINS=https://<your-app>.vercel.app
+CORS_ORIGINS=https://habitos-psi-one.vercel.app
 ENVIRONMENT=production
+DATABASE_DISABLE_PREPARED_STATEMENTS=False
 ```
 
 Also set `NVIDIA_MODEL_FAST` and `NVIDIA_MODEL_STRONG` if overriding the
@@ -660,7 +668,7 @@ documented split. The split stays `[FAST, FAST, STRONG]`.
 Frontend (Vercel):
 
 ```bash
-VITE_API_URL=https://<your-backend>.up.railway.app
+VITE_API_URL=https://backend-production-a103055f.up.railway.app
 ```
 
 `VITE_API_URL` is the origin only. The app appends `/api/v1`; a value already
@@ -675,19 +683,36 @@ The error names the variable but never prints its value.
 Backend:
 
 ```bash
-railway up
+railway up --service backend
 ```
 
 The Railway pre-deploy command runs `alembic upgrade head` before the new
-container starts. After the Vercel frontend gets its final origin, update
-`CORS_ORIGINS` on Railway and redeploy.
+container starts. If the Vercel frontend origin ever changes, update
+`CORS_ORIGINS` on Railway to the new exact origin and redeploy (setting the
+variable triggers a redeploy).
 
 Frontend:
 
 ```bash
 cd frontend
-npx vercel --prod
+npx --yes vercel@latest deploy --prod --yes
 ```
+
+`VITE_API_URL` is a build-time variable, so it must be set on the Vercel
+project (Production environment) before deploying.
+
+### Demo account (throwaway)
+
+A throwaway demo account is seeded in the live database so anyone can sign in
+without registering:
+
+```text
+Email:    demo@habitos.live
+Password: DemoUser2026!
+```
+
+This account is explicitly disposable demo data. The login page also shows
+this hint. Do not reuse this password anywhere else.
 
 For a local container check:
 
@@ -709,10 +734,13 @@ docker run --rm -p 8123:8123 \
   first request can take about 30 seconds; the frontend shows
   `Waking the server, this can take about 30 seconds` while that happens.
 - Free is limited to 1 project, 3 services, 1 vCPU, and 0.5 GB RAM per service.
-  The backend runs one Uvicorn worker.
-- The workspace currently has older Railway projects. Free supports one project,
-  so one must be deleted or explicitly reused before creating the HabitOS
-  project.
+  The backend runs one Uvicorn worker. The workspace's single project slot is
+  used by `habitos-live` (service `backend`).
+- The Supabase free project pauses after inactivity. While paused, its DNS
+  names do not resolve and the pooler reports
+  `tenant/user postgres.<ref> not found`, which fails the pre-deploy migration.
+  Restore the project (Supabase dashboard or Management API), wait until it is
+  `ACTIVE_HEALTHY`, then redeploy the backend.
 - No custom domain, always-on service, background worker, or Supabase Auth is
   part of this deployment.
 - The Supabase shared session pooler is IPv4. If you switch to the transaction

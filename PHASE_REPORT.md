@@ -1796,3 +1796,58 @@ ccfbb41 feat(frontend): add Vercel config and honest server wake gate
 - Because of those two account-level blockers, there is **no live URL**, no live
   cold-start timing, and no live CORS/smoke run yet. Nothing in this phase claims
   otherwise.
+
+**Live deployment addendum (2026-12-09, supersedes the blocker note above)**
+
+The workspace owner completed the Vercel login (`yusuuf-mm`) and authorized
+deleting old Railway projects. Actual results, in order:
+
+- Railway Free plan activated for the workspace via the GraphQL mutation
+  `customerCreateFreePlanSubscription`; workspace plan verified as `FREE`
+  (`$0/month`, no card).
+- The one-service project `believable-prosperity` was permanently deleted.
+  Creating `habitos-live` and adding a service to the remaining project both
+  still failed with `Free plan resource provision limit exceeded`, because
+  `miraculous-magic` already had 4 services. With the owner's explicit
+  approval, `miraculous-magic` was also deleted and a fresh project created:
+  `habitos-live` (`1c77d044-6aab-4c03-9cf2-c67cdd6984e2`), service `backend`
+  (`ea75f770-ce71-4455-b3e4-e12442a2262c`) with `source.rootDirectory=/backend`,
+  Dockerfile builder (`dockerfilePath=Dockerfile`), pre-deploy
+  `alembic upgrade head`, healthcheck `/health` (60s), and sleep enabled.
+- Production variables were set on the service via stdin with `--skip-deploys`
+  (`DATABASE_URL`, `NVIDIA_API_KEY`, fresh random `SECRET_KEY`,
+  `CORS_ORIGINS`, `ENVIRONMENT=production`,
+  `DATABASE_DISABLE_PREPARED_STATEMENTS=False`); no secret values were printed.
+- First deployment (`f0f2df14`) built successfully but **failed in pre-deploy**:
+  `tenant/user postgres.znzjilabaxynemuwllwy not found` at the
+  `aws-0-us-east-1` session pooler. Diagnosis: `DATABASE_URL` and
+  `SUPABASE_URL` refs match; all pooler regions returned tenant-not-found;
+  `<ref>.supabase.co` was NXDOMAIN via public DNS; Supabase CLI listed project
+  `HabitOS` (us-east-1) as `INACTIVE` (paused). Restored via Management API
+  `POST /v1/projects/{ref}/restore` (HTTP 200, CLI credential store, token
+  never printed); status went `COMING_UP` -> `RESTORING` -> `ACTIVE_HEALTHY`,
+  and a pooler `SELECT 1` then succeeded (Postgres 17.12).
+- Redeploy `451d7504` **SUCCESS**. Public backend:
+  <https://backend-production-a103055f.up.railway.app>. First live checks:
+  `/health` 200 `{"status":"ok",...}` (3.17s), `/health/ready` 200
+  `database":"connected` (3.08s), CORS allowed the configured origin and
+  rejected `https://evil.example` (no `access-control-allow-origin`).
+- Vercel project `habitos` created (`yusuf-mms-projects/habitos`, GitHub repo
+  connected). `VITE_API_URL=https://backend-production-a103055f.up.railway.app`
+  set for Production. `vercel deploy --prod` **READY**
+  (`dpl_GrTeXA8sUDNDaqNHscMSfuiUBLSU`); production URL
+  <https://habitos-psi-one.vercel.app>. Anonymous `GET /` returned 200 HTML and
+  a deep SPA route returned 200 (rewrite works).
+- Backend `CORS_ORIGINS` updated to the exact production origin
+  `https://habitos-psi-one.vercel.app` (redeploy `3e9cdfe0` SUCCESS).
+  Re-verified: allowed origin returns
+  `access-control-allow-origin: https://habitos-psi-one.vercel.app`; evil
+  origin returns none; `/health/ready` 200 connected.
+- Throwaway demo account seeded through the live register endpoint (HTTP 200):
+  `demo@habitos.live` / `DemoUser2026!` (documented in README as disposable).
+  The login page's stale hint (`demo@habitos.io / demo123`, live login HTTP
+  401) was corrected to the seeded credentials. Frontend suite after the fix:
+  `82 passed`; `npm run build` passed.
+- Browser end-to-end on the live origin: landing page loaded with no wake-gate
+  overlay (backend awake), Sign in with the demo account reached `/dashboard`
+  and dashboard data loaded from the live backend/database.
