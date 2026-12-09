@@ -84,6 +84,9 @@ export function mapHelperError(error: unknown): string {
   const status = errorStatus(error);
   const detail = errorDetail(error);
   if (status === 429) {
+    if (/daily limit/i.test(detail)) {
+      return "Daily limit reached for the Plan assistant. Try again tomorrow.";
+    }
     return "You're sending requests too quickly — wait a moment and try again.";
   }
   if (status === 503) {
