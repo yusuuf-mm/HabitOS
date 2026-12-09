@@ -12,6 +12,14 @@ interface AuthFormProps {
   isLoading?: boolean;
 }
 
+function passwordIssuesFor(password: string): string[] {
+  const issues: string[] = [];
+  if (password.length < 8) issues.push("at least 8 characters");
+  if (!/[A-Z]/.test(password)) issues.push("one capital letter");
+  if (!/\d/.test(password)) issues.push("one number");
+  return issues;
+}
+
 export function AuthForm({ mode, onSubmit, isLoading = false }: AuthFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,6 +30,16 @@ export function AuthForm({ mode, onSubmit, isLoading = false }: AuthFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!isLogin) {
+      const issues = passwordIssuesFor(password);
+      if (issues.length > 0) {
+        setError(
+          `Your password needs ${issues.join(", ")}. Please add ${issues.length === 1 ? "it" : "them"} and try again.`
+        );
+        return;
+      }
+    }
 
     const result = await onSubmit({
       email,
@@ -35,6 +53,7 @@ export function AuthForm({ mode, onSubmit, isLoading = false }: AuthFormProps) {
   };
 
   const isLogin = mode === "login";
+  const currentPasswordIssues = !isLogin ? passwordIssuesFor(password) : [];
 
   return (
     <div className="w-full">
@@ -118,6 +137,18 @@ export function AuthForm({ mode, onSubmit, isLoading = false }: AuthFormProps) {
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
+          {!isLogin &&
+            (password.length === 0 ? (
+              <p className="text-xs text-white/35">
+                Use at least 8 characters, with one capital letter and one number.
+              </p>
+            ) : currentPasswordIssues.length > 0 ? (
+              <p className="text-xs text-amber-300/80">
+                Add: {currentPasswordIssues.join(" · ")}
+              </p>
+            ) : (
+              <p className="text-xs text-emerald-300/80">Password looks good.</p>
+            ))}
         </div>
 
         <Button

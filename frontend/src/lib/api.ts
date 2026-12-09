@@ -38,9 +38,11 @@ api.interceptors.response.use(
     const detailMessage =
       typeof detail === "string"
         ? detail
-        : detail && typeof detail === "object"
-        ? detail.message
-        : undefined;
+        : Array.isArray(detail)
+          ? detail.find((entry) => typeof entry?.msg === "string")?.msg
+          : detail && typeof detail === "object"
+            ? detail.message
+            : undefined;
     const message =
       err.response?.data?.message || detailMessage || err.message || "Request failed";
     // Surface FastAPI's machine-readable detail code so callers can distinguish
