@@ -1712,3 +1712,166 @@ final commit: docs(db): document Supabase setup and verification gates
   needs `DATABASE_DISABLE_PREPARED_STATEMENTS=True` and a separate full retest.
 - Supabase Auth was not added; HabitOS still issues its own JWT tokens.
 - No browser/UI retest was performed for this database-only phase.
+
+---
+
+## Phase 9 - Railway Free + Vercel hosting preparation
+
+Branch: `feat/railway-deploy`, created from `main` at `0b47bf4` (the Supabase
+merge). The model split `[NVIDIA_MODEL_FAST, NVIDIA_MODEL_FAST,
+NVIDIA_MODEL_STRONG]` was not touched.
+
+**Changed**
+
+- `backend/Dockerfile`: binds to `${PORT:-8000}`, runs one Uvicorn worker, and
+  keeps the non-root `appuser`. `Dockerfile.production` was left untouched.
+- `backend/requirements.txt`: added `httpx==0.26.0` for the AI helper.
+- `backend/app/main.py`: `GET /health` is a fast liveness check with no database
+  call; `GET /health/ready` and the legacy `GET /api/health` run `SELECT 1`.
+- `backend/app/core/config.py`: production startup refuses missing
+  `DATABASE_URL`, `NVIDIA_API_KEY`, or `CORS_ORIGINS` (and insecure
+  `SECRET_KEY`). CORS origins are normalized and `*` is rejected.
+- `backend/tests/test_health.py`, `test_security_config.py`, `test_cors.py`:
+  liveness/readiness, production config, and explicit CORS allow-list tests.
+- `railway.json`: Dockerfile builder, pre-deploy `alembic upgrade head`,
+  `/health` health check, and `ON_FAILURE` restart policy.
+- `frontend/vercel.json`: Vite build plus SPA rewrite to `index.html`.
+- `frontend/src/lib/apiBase.ts`, `api.ts`: `VITE_API_URL` is treated as the
+  backend origin and `/api/v1` is appended exactly once.
+- `frontend/src/components/ServerWakeGate.tsx`, `App.tsx`: on-load `/health`
+  check; after two seconds it shows exactly
+  `Waking the server, this can take about 30 seconds`; failure shows a retry
+  button; no progress bar.
+- `frontend/src/test/ServerWakeGate.test.tsx`: MOCKED fetch tests for quick
+  success, slow success, and failure/retry.
+
+**Real output**
+
+Local production-mode container on `PORT=8123`, non-root `appuser`, local
+Postgres:
+
+```
+health_status=200 body={"status":"ok","service":"Behavioral Optimization Platform","version":"1.0.0"}
+ready_status=200 body={"status":"healthy","version":"1.0.0","environment":"production","database":"connected"}
+evil_acao=
+allowed_acao=https://example.vercel.app
+uid=1000(appuser) gid=1000(appuser) groups=1000(appuser)
+```
+
+Backend suite:
+
+```
+193 passed, 3 skipped, 1 xpassed, 1 warning in 217.04s
+```
+
+Frontend suite:
+
+```
+Test Files 12 passed (12)
+Tests 82 passed (82)
+```
+
+Frontend build passed. Frontend lint reported `0 errors` and 11 pre-existing
+warnings.
+
+**Commits**
+
+```
+c6076ef build(backend): add portable Railway Dockerfile
+569dc43 feat(api): split liveness and readiness probes
+fc98f7d feat(config): require production env and lock CORS allow-list
+ccfbb41 feat(frontend): add Vercel config and honest server wake gate
+94c168e build(railway): add config-as-code for Dockerfile and pre-deploy migrations
+```
+
+**Blocked, not done**
+
+- `railway init` returns `Your trial has expired. Please select a plan to
+  continue using Railway.` Railway's Free plan is still `$0/month` with no card;
+  the workspace must be switched to Free at
+  <https://railway.com/workspace/plans>. The workspace also has two older
+  projects, while Free allows one project.
+- Vercel CLI reports `Logged out.` A `vercel login` browser flow is required
+  before the frontend can be deployed.
+- Because of those two account-level blockers, there is **no live URL**, no live
+  cold-start timing, and no live CORS/smoke run yet. Nothing in this phase claims
+  otherwise.
+
+**Live deployment addendum (2026-12-09, supersedes the blocker note above)**
+
+The workspace owner completed the Vercel login (`yusuuf-mm`) and authorized
+deleting old Railway projects. Actual results, in order:
+
+- Railway Free plan activated for the workspace via the GraphQL mutation
+  `customerCreateFreePlanSubscription`; workspace plan verified as `FREE`
+  (`$0/month`, no card).
+- The one-service project `believable-prosperity` was permanently deleted.
+  Creating `habitos-live` and adding a service to the remaining project both
+  still failed with `Free plan resource provision limit exceeded`, because
+  `miraculous-magic` already had 4 services. With the owner's explicit
+  approval, `miraculous-magic` was also deleted and a fresh project created:
+  `habitos-live` (`1c77d044-6aab-4c03-9cf2-c67cdd6984e2`), service `backend`
+  (`ea75f770-ce71-4455-b3e4-e12442a2262c`) with `source.rootDirectory=/backend`,
+  Dockerfile builder (`dockerfilePath=Dockerfile`), pre-deploy
+  `alembic upgrade head`, healthcheck `/health` (60s), and sleep enabled.
+- Production variables were set on the service via stdin with `--skip-deploys`
+  (`DATABASE_URL`, `NVIDIA_API_KEY`, fresh random `SECRET_KEY`,
+  `CORS_ORIGINS`, `ENVIRONMENT=production`,
+  `DATABASE_DISABLE_PREPARED_STATEMENTS=False`); no secret values were printed.
+- First deployment (`f0f2df14`) built successfully but **failed in pre-deploy**:
+  `tenant/user postgres.znzjilabaxynemuwllwy not found` at the
+  `aws-0-us-east-1` session pooler. Diagnosis: `DATABASE_URL` and
+  `SUPABASE_URL` refs match; all pooler regions returned tenant-not-found;
+  `<ref>.supabase.co` was NXDOMAIN via public DNS; Supabase CLI listed project
+  `HabitOS` (us-east-1) as `INACTIVE` (paused). Restored via Management API
+  `POST /v1/projects/{ref}/restore` (HTTP 200, CLI credential store, token
+  never printed); status went `COMING_UP` -> `RESTORING` -> `ACTIVE_HEALTHY`,
+  and a pooler `SELECT 1` then succeeded (Postgres 17.12).
+- Redeploy `451d7504` **SUCCESS**. Public backend:
+  <https://backend-production-a103055f.up.railway.app>. First live checks:
+  `/health` 200 `{"status":"ok",...}` (3.17s), `/health/ready` 200
+  `database":"connected` (3.08s), CORS allowed the configured origin and
+  rejected `https://evil.example` (no `access-control-allow-origin`).
+- Vercel project `habitos` created (`yusuf-mms-projects/habitos`, GitHub repo
+  connected). `VITE_API_URL=https://backend-production-a103055f.up.railway.app`
+  set for Production. `vercel deploy --prod` **READY**
+  (`dpl_GrTeXA8sUDNDaqNHscMSfuiUBLSU`); production URL
+  <https://habitos-psi-one.vercel.app>. Anonymous `GET /` returned 200 HTML and
+  a deep SPA route returned 200 (rewrite works).
+- Backend `CORS_ORIGINS` updated to the exact production origin
+  `https://habitos-psi-one.vercel.app` (redeploy `3e9cdfe0` SUCCESS).
+  Re-verified: allowed origin returns
+  `access-control-allow-origin: https://habitos-psi-one.vercel.app`; evil
+  origin returns none; `/health/ready` 200 connected.
+- Throwaway demo account seeded through the live register endpoint (HTTP 200):
+  `demo@habitos.live` / `DemoUser2026!` (documented in README as disposable).
+  The login page's stale hint (`demo@habitos.io / demo123`, live login HTTP
+  401) was corrected to the seeded credentials. Frontend suite after the fix:
+  `82 passed`; `npm run build` passed.
+- Browser end-to-end on the live origin: landing page loaded with no wake-gate
+  overlay (backend awake), Sign in with the demo account reached `/dashboard`
+  and dashboard data loaded from the live backend/database.
+- Demo-hint fix deployed: second Vercel production deployment
+  `dpl_HtCAgNf87P5f725dbBaB5KJ5hhNG` READY on the same production alias. The
+  live JS bundle was checked directly: it contains
+  `demo@habitos.live / DemoUser2026!` and no longer contains
+  `demo@habitos.io`.
+- CI for `fe9a31c` (run `48307455320`): **success** (all jobs).
+- Idle / first-hit timing: after several minutes with no backend traffic
+  (commit, push, Vercel redeploy, CI) plus a deliberate 360s idle window
+  (14:03:16-14:09:16 local), the first `GET /health` returned 200 in
+  **2.118716s**; the second returned 200 in **0.827045s**; `GET /health/ready`
+  returned 200 in **1.544285s** with `database":"connected`. No ~30s wake was
+  observed in this window; the wake-up copy remains the conservative estimate
+  required for Railway Free sleep behaviour, and the numbers above are the
+  actual measurements.
+- Post-deploy fix (Git preview builds): the first Git-triggered Preview
+  deployments failed with `Missing script: "build"` because the Vercel project
+  Root Directory was `.` (repo root, whose `package.json` has no `build`
+  script); the CLI Production deployments from `frontend/` were unaffected and
+  stayed Ready. Set the project Root Directory to `frontend`
+  (`vercel project update habitos --root-directory frontend`, verified by
+  project inspect). Rebuilding the failed Preview then succeeded (Ready in
+  31s), and a manual Production deploy from the repo root
+  (`vercel deploy --prod --yes --project habitos`) also succeeded with the
+  production alias unchanged (HTTP 200).

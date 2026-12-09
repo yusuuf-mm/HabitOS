@@ -147,7 +147,7 @@ export function AuthForm({ mode, onSubmit, isLoading = false }: AuthFormProps) {
       {/* Demo hint */}
       {isLogin && (
         <div className="mt-5 rounded-xl border border-white/[0.05] bg-white/[0.02] p-3 text-center text-xs text-white/25">
-          <span className="font-medium text-white/35">Demo:</span> demo@habitos.io / demo123
+          <span className="font-medium text-white/35">Demo:</span> demo@habitos.live / DemoUser2026!
         </div>
       )}
 

@@ -1,8 +1,7 @@
-"""Health endpoint must actually touch the database."""
+"""Health endpoints: liveness must be fast; readiness must touch the database."""
 
 from __future__ import annotations
 
-import httpx
 import pytest
 from httpx import ASGITransport, AsyncClient
 
@@ -12,7 +11,27 @@ from app.main import app
 
 
 @pytest.mark.asyncio
-async def test_health_reports_connected_when_the_database_answers(monkeypatch):
+async def test_liveness_does_not_touch_the_database(monkeypatch):
+    """A liveness probe must not wait on the configured database."""
+
+    def _forbidden_session():
+        raise AssertionError("liveness must not create a database session")
+
+    monkeypatch.setattr("app.main.async_session_maker", _forbidden_session)
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.get("/health")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "ok"
+    assert "version" in body
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("path", ["/health/ready", "/api/health"])
+async def test_readiness_reports_connected_when_the_database_answers(monkeypatch, path):
     """A real query runs: this uses an in-memory database, not the configured one."""
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")
     session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
@@ -20,7 +39,7 @@ async def test_health_reports_connected_when_the_database_answers(monkeypatch):
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        response = await client.get("/api/health")
+        response = await client.get(path)
 
     await engine.dispose()
 
@@ -31,7 +50,7 @@ async def test_health_reports_connected_when_the_database_answers(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_health_returns_503_when_the_database_is_unreachable(monkeypatch):
+async def test_readiness_returns_503_when_the_database_is_unreachable(monkeypatch):
     """If the check never queried the database, this would still report healthy."""
 
     class _BrokenSession:
@@ -45,7 +64,7 @@ async def test_health_returns_503_when_the_database_is_unreachable(monkeypatch):
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        response = await client.get("/api/health")
+        response = await client.get("/health/ready")
 
     assert response.status_code == 503
     body = response.json()

@@ -35,10 +35,12 @@ async def lifespan(app: FastAPI):
     # Startup
     logger.info(f"Starting {settings.APP_NAME} v{settings.APP_VERSION}")
 
-    # Hard-fail in production if SECRET_KEY is missing or matches a known
-    # placeholder. This catches misconfigured deploys before the first request.
+    # Hard-fail in production if required deployment config is missing or
+    # matches a known insecure default. This catches misconfigured deploys
+    # before the first request.
     try:
         settings.assert_safe_for_environment()
+        settings.assert_required_config()
     except RuntimeError as exc:
         logger.critical(str(exc))
         raise
@@ -156,14 +158,25 @@ async def root():
     }
 
 
+@app.get("/health", tags=["health"])
+async def liveness_check() -> dict:
+    """Fast liveness probe: no database call, no solver, no external I/O."""
+    return {
+        "status": "ok",
+        "service": settings.APP_NAME,
+        "version": settings.APP_VERSION,
+    }
+
+
+@app.get("/health/ready", response_model=HealthCheckResponse, tags=["health"])
 @app.get("/api/health", response_model=HealthCheckResponse, tags=["health"])
-async def health_check() -> HealthCheckResponse:
-    """Health check that actually queries the database."""
+async def readiness_check() -> HealthCheckResponse:
+    """Readiness check that actually queries the database."""
     try:
         async with async_session_maker() as session:
             await session.execute(text("SELECT 1"))
     except Exception:
-        logger.warning("Health check: database unavailable", exc_info=True)
+        logger.warning("Readiness check: database unavailable", exc_info=True)
         return JSONResponse(
             status_code=503,
             content={

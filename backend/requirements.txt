@@ -20,6 +20,9 @@ PyJWT==2.8.0
 bcrypt==4.1.2
 python-multipart==0.0.6
 
+# HTTP client (AI helper provider)
+httpx==0.26.0
+
 # Optimization
 pulp==2.8.0
 scipy==1.11.4
