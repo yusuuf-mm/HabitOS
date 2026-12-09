@@ -2,14 +2,22 @@
 import pytest
 from pydantic import ValidationError
 
-from app.core.config import Settings
+from app.core.config import DEFAULT_CORS_ORIGINS, DEFAULT_DATABASE_URL, Settings
 
 
 def _settings(**overrides) -> Settings:
-    """Build a Settings instance with the test defaults overridden."""
+    """Build a Settings instance with the test defaults overridden.
+
+    The explicit development values below also neutralize CI environment
+    variables, so a test that asserts a missing value is not accidentally
+    satisfied by the runner's environment.
+    """
     base = {
         "SECRET_KEY": "test-secret-key-for-ci-only",
         "ENVIRONMENT": "development",
+        "DATABASE_URL": DEFAULT_DATABASE_URL,
+        "CORS_ORIGINS": list(DEFAULT_CORS_ORIGINS),
+        "NVIDIA_API_KEY": "",
         "_env_file": None,
     }
     base.update(overrides)
