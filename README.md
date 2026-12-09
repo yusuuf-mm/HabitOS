@@ -691,12 +691,15 @@ container starts. If the Vercel frontend origin ever changes, update
 `CORS_ORIGINS` on Railway to the new exact origin and redeploy (setting the
 variable triggers a redeploy).
 
-Frontend:
+Frontend (the Vercel project's Root Directory is `frontend`; Git pushes also
+deploy automatically — Preview per branch/PR, Production from `main`):
 
 ```bash
-cd frontend
-npx --yes vercel@latest deploy --prod --yes
+npx --yes vercel@latest deploy --prod --yes --project habitos
 ```
+
+Run the manual deploy from the repository root. Do not deploy from inside
+`frontend/` with this project configuration.
 
 `VITE_API_URL` is a build-time variable, so it must be set on the Vercel
 project (Production environment) before deploying.

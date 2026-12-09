@@ -1865,3 +1865,13 @@ deleting old Railway projects. Actual results, in order:
   observed in this window; the wake-up copy remains the conservative estimate
   required for Railway Free sleep behaviour, and the numbers above are the
   actual measurements.
+- Post-deploy fix (Git preview builds): the first Git-triggered Preview
+  deployments failed with `Missing script: "build"` because the Vercel project
+  Root Directory was `.` (repo root, whose `package.json` has no `build`
+  script); the CLI Production deployments from `frontend/` were unaffected and
+  stayed Ready. Set the project Root Directory to `frontend`
+  (`vercel project update habitos --root-directory frontend`, verified by
+  project inspect). Rebuilding the failed Preview then succeeded (Ready in
+  31s), and a manual Production deploy from the repo root
+  (`vercel deploy --prod --yes --project habitos`) also succeeded with the
+  production alias unchanged (HTTP 200).
