@@ -1712,3 +1712,87 @@ final commit: docs(db): document Supabase setup and verification gates
   needs `DATABASE_DISABLE_PREPARED_STATEMENTS=True` and a separate full retest.
 - Supabase Auth was not added; HabitOS still issues its own JWT tokens.
 - No browser/UI retest was performed for this database-only phase.
+
+---
+
+## Phase 9 - Railway Free + Vercel hosting preparation
+
+Branch: `feat/railway-deploy`, created from `main` at `0b47bf4` (the Supabase
+merge). The model split `[NVIDIA_MODEL_FAST, NVIDIA_MODEL_FAST,
+NVIDIA_MODEL_STRONG]` was not touched.
+
+**Changed**
+
+- `backend/Dockerfile`: binds to `${PORT:-8000}`, runs one Uvicorn worker, and
+  keeps the non-root `appuser`. `Dockerfile.production` was left untouched.
+- `backend/requirements.txt`: added `httpx==0.26.0` for the AI helper.
+- `backend/app/main.py`: `GET /health` is a fast liveness check with no database
+  call; `GET /health/ready` and the legacy `GET /api/health` run `SELECT 1`.
+- `backend/app/core/config.py`: production startup refuses missing
+  `DATABASE_URL`, `NVIDIA_API_KEY`, or `CORS_ORIGINS` (and insecure
+  `SECRET_KEY`). CORS origins are normalized and `*` is rejected.
+- `backend/tests/test_health.py`, `test_security_config.py`, `test_cors.py`:
+  liveness/readiness, production config, and explicit CORS allow-list tests.
+- `railway.json`: Dockerfile builder, pre-deploy `alembic upgrade head`,
+  `/health` health check, and `ON_FAILURE` restart policy.
+- `frontend/vercel.json`: Vite build plus SPA rewrite to `index.html`.
+- `frontend/src/lib/apiBase.ts`, `api.ts`: `VITE_API_URL` is treated as the
+  backend origin and `/api/v1` is appended exactly once.
+- `frontend/src/components/ServerWakeGate.tsx`, `App.tsx`: on-load `/health`
+  check; after two seconds it shows exactly
+  `Waking the server, this can take about 30 seconds`; failure shows a retry
+  button; no progress bar.
+- `frontend/src/test/ServerWakeGate.test.tsx`: MOCKED fetch tests for quick
+  success, slow success, and failure/retry.
+
+**Real output**
+
+Local production-mode container on `PORT=8123`, non-root `appuser`, local
+Postgres:
+
+```
+health_status=200 body={"status":"ok","service":"Behavioral Optimization Platform","version":"1.0.0"}
+ready_status=200 body={"status":"healthy","version":"1.0.0","environment":"production","database":"connected"}
+evil_acao=
+allowed_acao=https://example.vercel.app
+uid=1000(appuser) gid=1000(appuser) groups=1000(appuser)
+```
+
+Backend suite:
+
+```
+193 passed, 3 skipped, 1 xpassed, 1 warning in 217.04s
+```
+
+Frontend suite:
+
+```
+Test Files 12 passed (12)
+Tests 82 passed (82)
+```
+
+Frontend build passed. Frontend lint reported `0 errors` and 11 pre-existing
+warnings.
+
+**Commits**
+
+```
+c6076ef build(backend): add portable Railway Dockerfile
+569dc43 feat(api): split liveness and readiness probes
+fc98f7d feat(config): require production env and lock CORS allow-list
+ccfbb41 feat(frontend): add Vercel config and honest server wake gate
+94c168e build(railway): add config-as-code for Dockerfile and pre-deploy migrations
+```
+
+**Blocked, not done**
+
+- `railway init` returns `Your trial has expired. Please select a plan to
+  continue using Railway.` Railway's Free plan is still `$0/month` with no card;
+  the workspace must be switched to Free at
+  <https://railway.com/workspace/plans>. The workspace also has two older
+  projects, while Free allows one project.
+- Vercel CLI reports `Logged out.` A `vercel login` browser flow is required
+  before the frontend can be deployed.
+- Because of those two account-level blockers, there is **no live URL**, no live
+  cold-start timing, and no live CORS/smoke run yet. Nothing in this phase claims
+  otherwise.

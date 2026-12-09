@@ -606,26 +606,126 @@ For detailed setup instructions, see the [CI/CD Setup Guide](.github/CI_CD_SETUP
 
 ## 🚀 Deployment
 
-> **Status: hosting is being migrated.** The previous deployment (a single
-> container on a managed PaaS) has been taken down. The frontend is moving to
-> Vercel; the backend host is undecided. No live URL is advertised until that
-> work is finished.
+> **Live link: not available yet.** The Railway workspace's Trial has expired and
+> must be switched to the Free plan (no card) at
+> <https://railway.com/workspace/plans>. The Vercel CLI is also logged out. The
+> repository, container, tests, and configuration are ready; only the two
+> account-level steps are outstanding.
 
-### What exists in the repository today
+### Target architecture
 
-- `Dockerfile.production`, `nginx.production.conf`, `supervisord.conf` and
-  `docker-compose.production.yml` build one image that serves the built frontend
-  and proxies `/api/*` to Uvicorn. It runs locally with
-  `docker compose -f docker-compose.production.yml --env-file .env.production up -d`.
-- `DEPLOYMENT.md` keeps only generic self-hosting notes (reverse proxy, backups,
-  hardening) - no platform-specific instructions.
-- CI (`.github/workflows/ci-cd.yml`) runs the frontend tests, the backend unit
-  and integration tests, and the migration gate on every push and pull request.
-  It does not deploy anything.
+```text
+Browser
+  ├── Vercel static SPA (React/Vite)
+  │     └── VITE_API_URL ──► Railway backend origin
+  └── Railway Free (FastAPI/Uvicorn, one worker, non-root)
+        └── DATABASE_URL ──► Supabase Postgres
+                              (shared session pooler, port 5432)
+```
 
-Verified locally on this machine: the backend suite and the frontend suite pass
-(see [Testing](#-testing)). Nothing here has been checked against a hosting
-provider.
+- **Backend:** `backend/Dockerfile`, one Uvicorn worker, binds to `$PORT`.
+  Railway's pre-deploy command runs `alembic upgrade head`; the container start
+  command does not migrate.
+- **Frontend:** `frontend/vercel.json` builds `dist/` and rewrites unknown paths
+  to `index.html`.
+- **Database:** Supabase Postgres through the IPv4 shared session pooler.
+  HabitOS keeps its own JWT auth; Supabase Auth and `service_role` keys are not
+  used.
+- **CORS:** only the exact Vercel origin(s) in `CORS_ORIGINS`. Wildcards are
+  rejected at startup.
+
+### Health endpoints
+
+| Endpoint | Checks the database? | Use |
+|:---------|:---------------------|:----|
+| `GET /health` | No | Railway liveness and frontend wake-up check |
+| `GET /health/ready` | Yes (`SELECT 1`) | Readiness; returns `503` if the DB is down |
+| `GET /api/health` | Yes (`SELECT 1`) | Legacy compatibility alias |
+
+### Required production environment variables
+
+Backend (Railway):
+
+```bash
+DATABASE_URL=postgresql+asyncpg://postgres.<PROJECT-REF>:<PASSWORD>@<POOLER-HOST>:5432/postgres
+SECRET_KEY=<at-least-32-random-characters>
+NVIDIA_API_KEY=<server-side key>
+CORS_ORIGINS=https://<your-app>.vercel.app
+ENVIRONMENT=production
+```
+
+Also set `NVIDIA_MODEL_FAST` and `NVIDIA_MODEL_STRONG` if overriding the
+documented split. The split stays `[FAST, FAST, STRONG]`.
+
+Frontend (Vercel):
+
+```bash
+VITE_API_URL=https://<your-backend>.up.railway.app
+```
+
+`VITE_API_URL` is the origin only. The app appends `/api/v1`; a value already
+ending in `/api/v1` is also accepted.
+
+The backend refuses to start in production if `DATABASE_URL`, `SECRET_KEY`,
+`NVIDIA_API_KEY`, or `CORS_ORIGINS` is missing or still a development default.
+The error names the variable but never prints its value.
+
+### Redeploy
+
+Backend:
+
+```bash
+railway up
+```
+
+The Railway pre-deploy command runs `alembic upgrade head` before the new
+container starts. After the Vercel frontend gets its final origin, update
+`CORS_ORIGINS` on Railway and redeploy.
+
+Frontend:
+
+```bash
+cd frontend
+npx vercel --prod
+```
+
+For a local container check:
+
+```bash
+docker build -t habitos-backend -f backend/Dockerfile backend
+docker run --rm -p 8123:8123 \
+  -e PORT=8123 \
+  -e DATABASE_URL="<local-or-Supabase URL>" \
+  -e SECRET_KEY="<local-only strong key>" \
+  -e NVIDIA_API_KEY="<local-only key>" \
+  -e CORS_ORIGINS="http://localhost:8080" \
+  -e ENVIRONMENT=production \
+  habitos-backend
+```
+
+### Known limits
+
+- Railway Free services sleep after 5–10 minutes without outbound traffic. The
+  first request can take about 30 seconds; the frontend shows
+  `Waking the server, this can take about 30 seconds` while that happens.
+- Free is limited to 1 project, 3 services, 1 vCPU, and 0.5 GB RAM per service.
+  The backend runs one Uvicorn worker.
+- The workspace currently has older Railway projects. Free supports one project,
+  so one must be deleted or explicitly reused before creating the HabitOS
+  project.
+- No custom domain, always-on service, background worker, or Supabase Auth is
+  part of this deployment.
+- The Supabase shared session pooler is IPv4. If you switch to the transaction
+  pooler on port `6543`, set `DATABASE_DISABLE_PREPARED_STATEMENTS=True` and
+  re-run verification.
+
+### Self-hosting alternative
+
+`Dockerfile.production`, `nginx.production.conf`, `supervisord.conf`, and
+`docker-compose.production.yml` still build one image that serves the frontend
+and proxies to Uvicorn. `DEPLOYMENT.md` keeps the generic self-hosting notes.
+CI does not deploy anything.
+
 
 ---
 ## 📋 API Documentation

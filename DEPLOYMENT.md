@@ -3,10 +3,12 @@
 This guide explains how to run HabitOS with the unified production container on
 any Docker host you control.
 
-> **Status: hosting is being migrated.** The previous managed-PaaS deployment has
-> been taken down. The frontend is moving to Vercel; the backend host is
-> undecided. The notes below are generic self-hosting instructions, not a
-> description of the current production setup.
+> **Status:** the managed target is Railway Free (backend), Vercel (frontend),
+> and Supabase Postgres. Live deployment is blocked until the Railway workspace
+> is switched from the expired Trial to the Free plan and Vercel is logged in.
+> See [README.md](./README.md#-deployment) and
+> [docs/adr/0004-hosting.md](./docs/adr/0004-hosting.md). The notes below are
+> generic self-hosting instructions for the retained single-container image.
 
 ## Supabase Postgres option
 
