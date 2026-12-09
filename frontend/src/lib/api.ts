@@ -1,7 +1,6 @@
 import axios, { type AxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/store/authStore";
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || "/api/v1";
+import { API_BASE_URL } from "@/lib/apiBase";
 
 /**
  * Centralized Axios instance for all backend communication.
