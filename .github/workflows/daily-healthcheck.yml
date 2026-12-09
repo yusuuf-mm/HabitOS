@@ -1,0 +1,20 @@
+name: Daily health check
+
+# Supabase pauses Free projects with low database activity over a 7-day
+# window: https://supabase.com/docs/guides/platform/free-project-pausing
+# This scheduled run calls the backend readiness probe once a day, which
+# wakes the Railway service and issues a SELECT 1 against Supabase.
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+jobs:
+  healthcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call /health/ready
+        run: >
+          curl -fsS --retry 5 --retry-delay 20 --retry-all-errors
+          --max-time 180
+          https://backend-production-a103055f.up.railway.app/health/ready
