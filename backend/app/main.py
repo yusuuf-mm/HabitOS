@@ -35,10 +35,12 @@ async def lifespan(app: FastAPI):
     # Startup
     logger.info(f"Starting {settings.APP_NAME} v{settings.APP_VERSION}")
 
-    # Hard-fail in production if SECRET_KEY is missing or matches a known
-    # placeholder. This catches misconfigured deploys before the first request.
+    # Hard-fail in production if required deployment config is missing or
+    # matches a known insecure default. This catches misconfigured deploys
+    # before the first request.
     try:
         settings.assert_safe_for_environment()
+        settings.assert_required_config()
     except RuntimeError as exc:
         logger.critical(str(exc))
         raise

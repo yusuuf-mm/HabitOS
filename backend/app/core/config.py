@@ -18,6 +18,14 @@ INSECURE_SECRET_KEYS = frozenset({
     "",
 })
 
+DEFAULT_DATABASE_URL = "postgresql+asyncpg://user:password@localhost/behaviordb"
+DEFAULT_CORS_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://localhost:8080",
+    "http://localhost:8081",
+]
+
 
 def escape_alembic_url(url: str) -> str:
     """Escape URL percent signs before handing a URL to Alembic's ConfigParser.
@@ -51,7 +59,7 @@ class Settings(BaseSettings):
 
     # Database
     DATABASE_URL: str = Field(
-        default="postgresql+asyncpg://user:password@localhost/behaviordb",
+        default=DEFAULT_DATABASE_URL,
         env="DATABASE_URL",
     )
     DATABASE_POOL_SIZE: int = Field(default=20, env="DATABASE_POOL_SIZE")
@@ -75,7 +83,7 @@ class Settings(BaseSettings):
 
     # CORS
     CORS_ORIGINS: List[str] | str = Field(
-        default=["http://localhost:3000", "http://localhost:5173", "http://localhost:8080", "http://localhost:8081"],
+        default=DEFAULT_CORS_ORIGINS.copy(),
         env="CORS_ORIGINS",
     )
     CORS_ALLOW_CREDENTIALS: bool = Field(default=True, env="CORS_ALLOW_CREDENTIALS")
@@ -174,6 +182,55 @@ class Settings(BaseSettings):
                 + "; ".join(problems)
                 + ". Set a strong, unique SECRET_KEY environment variable."
             )
+
+    def assert_required_config(self) -> None:
+        """Refuse to start in production when deployment config is missing.
+
+        Only variable names are reported; values are never included in the
+        error text so a bad deploy cannot leak a database URL or API key into
+        the logs.
+        """
+        env = (self.ENVIRONMENT or "").strip().lower()
+        if env not in {"production", "prod"}:
+            return
+
+        problems: List[str] = []
+
+        database_url = (self.DATABASE_URL or "").strip()
+        if not database_url or database_url == DEFAULT_DATABASE_URL:
+            problems.append("DATABASE_URL")
+
+        if not (self.NVIDIA_API_KEY or "").strip():
+            problems.append("NVIDIA_API_KEY")
+
+        origins = [str(origin).strip().rstrip("/") for origin in (self.CORS_ORIGINS or [])]
+        default_origins = [origin.rstrip("/") for origin in DEFAULT_CORS_ORIGINS]
+        if not origins:
+            problems.append("CORS_ORIGINS")
+        elif origins == default_origins:
+            problems.append("CORS_ORIGINS (still the development defaults)")
+        elif any("*" in origin for origin in origins):
+            problems.append("CORS_ORIGINS (wildcards are not allowed)")
+
+        if problems:
+            raise RuntimeError(
+                "Refusing to start: set these required environment variables: "
+                + ", ".join(problems)
+                + ". Values are intentionally not printed."
+            )
+
+    @field_validator("CORS_ORIGINS", mode="after")
+    @classmethod
+    def validate_cors_origins(cls, v):
+        """Normalize origins and reject wildcards.
+
+        A wildcard origin is never valid here: the browser sends credentials,
+        and production should allow only the explicit frontend origin(s).
+        """
+        origins = [str(origin).strip().rstrip("/") for origin in v if str(origin).strip()]
+        if any("*" in origin for origin in origins):
+            raise ValueError("CORS_ORIGINS must not contain '*'")
+        return origins
 
     @field_validator("CORS_ORIGINS", "CORS_ALLOW_METHODS", "CORS_ALLOW_HEADERS", mode="before")
     @classmethod
