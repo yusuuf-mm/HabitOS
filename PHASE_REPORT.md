@@ -1875,3 +1875,125 @@ deleting old Railway projects. Actual results, in order:
   31s), and a manual Production deploy from the repo root
   (`vercel deploy --prod --yes --project habitos`) also succeeded with the
   production alias unchanged (HTTP 200).
+
+---
+
+## Phase 10 - Assistant live on Railway + hardening (feat/assistant-live)
+
+Branch `feat/assistant-live` from `main` (`2a4e7f5`). Draft PR only; not merged.
+Model split unchanged: `[NVIDIA_MODEL_FAST, NVIDIA_MODEL_FAST,
+NVIDIA_MODEL_STRONG]`.
+
+**STEP 0 recon (read-only, names only)**
+
+- Backend reads: `NVIDIA_API_KEY`, `NVIDIA_BASE_URL`
+  (default `https://integrate.api.nvidia.com/v1`), `NVIDIA_MODEL_FAST`
+  (default `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`),
+  `NVIDIA_MODEL_STRONG` (default `nvidia/nemotron-3-ultra-550b-a55b`),
+  `HELPER_DRAFT_RATE_LIMIT_PER_MINUTE` (default 10). There is no separate
+  on/off boolean for the Plan assistant: `/helper/status` reports
+  `configured = bool(NVIDIA_API_KEY)`. `MCP_SERVER_ENABLED` exists (default
+  false) but the helper path does not consult it.
+- Railway service variables before STEP 2: `NVIDIA_API_KEY` present
+  (length 70, value never printed); no `NVIDIA_MODEL_*`, `NVIDIA_BASE_URL`,
+  `MCP_SERVER_ENABLED` or `HELPER_*` variables set, so code defaults applied.
+  Live `GET /helper/status` (demo token) returned `configured:true` with the
+  default fast/strong models — the assistant was already on because the key
+  was set.
+- NVIDIA limits: the model page and API reference
+  (<https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/apireference>,
+  pointing to <https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-ultra-550b-a55b>)
+  do not publish a numeric free-tier RPM. A direct tiny call with the local
+  key returned HTTP 200 in 1.140s with **no** `ratelimit*` headers, so no
+  numeric limit could be measured; the provider layer already retries 429s
+  with backoff and FAST->STRONG fallback (`app/services/llm.py`).
+- Local `.env` files confirmed gitignored (`git check-ignore`); each holds
+  only `NVIDIA_API_KEY` among `NVIDIA_*` (length 70), no model overrides.
+
+**Changed**
+
+- `.github/pull_request_template.md`: added exactly as specified.
+- `AGENTS.md`: "Standard workflow" section (branch naming, model split,
+  read-only recon, verified slices, MOCKED labelling, no secrets in
+  commands/logs/git, draft PR via `--body-file`, never merge, update this
+  report).
+- Frontend signup UX: register password helper text and while-typing prompts
+  ("Add: at least 8 characters · one capital letter"), submit guard with a
+  plain-English message, and `api.ts` now surfaces FastAPI 422 array-detail
+  messages instead of a bare "status code 422".
+- Backend hardening: shared in-memory sliding-window limiter
+  (`app/services/rate_limit.py`); per-user (10/min) and per-IP (20/min)
+  limits plus a per-user daily cap (100/day, `HELPER_DAILY_CAP`) on
+  `POST /helper/draft`; per-user (10/min) and per-IP (30/min) limits on
+  `POST /optimization/week/preview` — all 429 with clear messages and
+  `Retry-After`. HelperPanel distinguishes the daily-cap message;
+  WeekPlanDialog surfaces backend 429 text.
+- `.github/workflows/daily-healthcheck.yml`: daily scheduled `curl` to
+  `/health/ready` (07:00 UTC + manual dispatch). Supabase rule (docs:
+  <https://supabase.com/docs/guides/platform/free-project-pausing>): Free
+  projects with low activity over a **7-day** window are paused; "a few user
+  requests to the database each day" typically prevents it. One
+  `/health/ready` is one `SELECT 1` per day — if pause warnings continue,
+  increase the frequency.
+- `.env.example`: new limit/cap variables documented (names/placeholders).
+
+**STEP 2 - Railway env + redeploy (actual)**
+
+- Set on service `backend` via stdin (`--skip-deploys`): `NVIDIA_API_KEY`
+  (read only from local root `.env`, length 70, value never printed),
+  `NVIDIA_BASE_URL`, `NVIDIA_MODEL_FAST`, `NVIDIA_MODEL_STRONG`,
+  `HELPER_DRAFT_RATE_LIMIT_PER_MINUTE=10`,
+  `HELPER_DRAFT_IP_RATE_LIMIT_PER_MINUTE=20`, `HELPER_DAILY_CAP=100`,
+  `WEEK_PREVIEW_RATE_LIMIT_PER_MINUTE=10`,
+  `WEEK_PREVIEW_IP_RATE_LIMIT_PER_MINUTE=30`. `MCP_SERVER_ENABLED` left unset
+  (default false; helper does not use it).
+- Redeployed (`railway up --service backend`): deployment `930c591e`
+  **SUCCESS**; `/health` 200 in 1.468s, `/health/ready` 200 in 3.442s,
+  database connected.
+
+**STEP 3 - live verification on demo account (actual, 2026-12-10 UTC)**
+
+- Messy input draft: HTTP 200 in **11.375s**; items `commitment: hospital
+  appointment` + `deadline: project report deadline`; workout returned as
+  unsupported-by-design with its reason; assumptions listed. The draft
+  endpoint tries `[FAST, FAST, STRONG]`; it does not return which model
+  answered, so no model is claimed beyond that order.
+- Empty transcript: HTTP 422, `loc=["body","transcript"]`,
+  msg "String should have at least 1 character".
+- Gibberish input: HTTP 200 in 2.953s with a `clarify` question and zero
+  items (clean rejection).
+- Nothing saved: no confirm call was made; demo behaviors count 0 and items
+  count 0 immediately afterwards.
+- Week preview after hardening: HTTP 422
+  `"No active behaviors found. Please create behaviors first."` (demo user
+  has no behaviors) — endpoint reachable and authorised, limiter passed.
+- Secret absence: `git grep "nvapi-" HEAD` finds only the pre-existing fake
+  test placeholder `nvapi-test-key` in `test_security_config.py`; the live
+  frontend bundle contains no `nvapi-` prefix; Railway deployment-log filter
+  for `nvapi` returned no lines. The real key value was never printed,
+  echoed, or used as a command-line argument.
+
+**Tests (actual)**
+
+- Frontend full suite: **13 files, 86 passed** (includes 4 new MOCKED
+  RegisterPassword tests). Targeted HelperPanel + WeekPlanDialog: 12 passed.
+- Backend targeted: `test_rate_limits.py` + `test_llm_provider.py` —
+  **11 passed**. Helper integration: **15 passed** (fixture updated to clear
+  the shared limiter).
+- Backend full local run: 199 passed, 1 xpassed, 2 failed + 1 error — all
+  three are local-Postgres `ConnectionRefused` (Docker Desktop not running;
+  RLS/restrict tests need the local migrated Postgres). CI provides its own
+  Postgres service; see CI link in the PR.
+- MOCKED evidence: `RegisterPassword.test.tsx` (mocked `useAuth`) and
+  `test_rate_limits.py` (in-memory limiter, no network/DB) are mocked by
+  design and labelled as such.
+
+**Commits**
+
+```text
+4393d77 docs(workflow): add PR template and standard workflow section
+f63aac3 fix(frontend): show plain-English password rules and 422 field errors on signup
+1de4732 feat(backend): per-user/IP rate limits and daily assistant cap with 429 UI messages
+0982a68 ci: daily /health/ready check to keep Supabase Free project active
+2f61b3b test(helper): clear shared rate limiter in integration fixture
+```
