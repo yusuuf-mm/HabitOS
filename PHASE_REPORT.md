@@ -1851,3 +1851,17 @@ deleting old Railway projects. Actual results, in order:
 - Browser end-to-end on the live origin: landing page loaded with no wake-gate
   overlay (backend awake), Sign in with the demo account reached `/dashboard`
   and dashboard data loaded from the live backend/database.
+- Demo-hint fix deployed: second Vercel production deployment
+  `dpl_HtCAgNf87P5f725dbBaB5KJ5hhNG` READY on the same production alias. The
+  live JS bundle was checked directly: it contains
+  `demo@habitos.live / DemoUser2026!` and no longer contains
+  `demo@habitos.io`.
+- CI for `fe9a31c` (run `48307455320`): **success** (all jobs).
+- Idle / first-hit timing: after several minutes with no backend traffic
+  (commit, push, Vercel redeploy, CI) plus a deliberate 360s idle window
+  (14:03:16-14:09:16 local), the first `GET /health` returned 200 in
+  **2.118716s**; the second returned 200 in **0.827045s**; `GET /health/ready`
+  returned 200 in **1.544285s** with `database":"connected`. No ~30s wake was
+  observed in this window; the wake-up copy remains the conservative estimate
+  required for Railway Free sleep behaviour, and the numbers above are the
+  actual measurements.
