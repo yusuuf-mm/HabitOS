@@ -31,7 +31,12 @@ interface ApplyFailure {
 
 function errorMessage(error: unknown): string {
   if (error && typeof error === "object" && "message" in error) {
-    return String((error as { message: unknown }).message);
+    const status = (error as { status?: unknown }).status;
+    const message = String((error as { message: unknown }).message);
+    if (status === 429 && !/too many|daily limit/i.test(message)) {
+      return "You're sending requests too quickly — wait a moment and try again.";
+    }
+    return message;
   }
   return "The request could not be completed.";
 }

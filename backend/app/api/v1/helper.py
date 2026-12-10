@@ -1,15 +1,13 @@
 """AI helper routes: draft (preview-only) and confirm (idempotent write)."""
-import collections
 import dataclasses
 import json
 import logging
 import re
-import time
 from datetime import date
 from typing import Any, Optional
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -31,6 +29,7 @@ from app.models.helper import HelperConfirmation
 from app.optimization import CandidateSolver, run_in_solver_pool
 from app.schemas.item import ItemCreate
 from app.services import llm
+from app.services.rate_limit import client_ip, limiter
 from app.services.items import list_owned_items, occurrence_on, warnings_for
 from app.services.metrics import local_today, user_zone
 
@@ -79,23 +78,26 @@ HABIT_UNSUPPORTED_REASON = (
     "this draft can't add them."
 )
 
-# Per-user monotonic timestamps of recent draft attempts (rate limiting).
-_DRAFT_ATTEMPTS: dict[str, collections.deque] = {}
-
-
-def _enforce_draft_rate_limit(user_id: str) -> None:
-    now = time.monotonic()
-    attempts = _DRAFT_ATTEMPTS.setdefault(user_id, collections.deque())
-    while attempts and attempts[0] <= now - 60:
-        attempts.popleft()
-    limit = settings.HELPER_DRAFT_RATE_LIMIT_PER_MINUTE
-    if len(attempts) >= limit:
-        raise HTTPException(
-            status_code=429,
-            detail="Too many draft requests; try again in a moment.",
-            headers={"Retry-After": "60"},
-        )
-    attempts.append(now)
+def _enforce_draft_limits(user_id: str, ip: str) -> None:
+    """Per-user and per-IP minute limits plus a per-user daily cap."""
+    limiter.enforce(
+        f"helper:user:{user_id}",
+        settings.HELPER_DRAFT_RATE_LIMIT_PER_MINUTE,
+        60,
+        "Too many draft requests; try again in a moment.",
+    )
+    limiter.enforce(
+        f"helper:ip:{ip}",
+        settings.HELPER_DRAFT_IP_RATE_LIMIT_PER_MINUTE,
+        60,
+        "Too many assistant requests from this network; try again in a moment.",
+    )
+    limiter.enforce(
+        f"helper:daily:{user_id}",
+        settings.HELPER_DAILY_CAP,
+        86400,
+        "Daily limit reached for the Plan assistant. Try again tomorrow.",
+    )
 
 
 class DraftRequest(BaseModel):
@@ -327,6 +329,7 @@ async def helper_status(
 @router.post("/draft")
 async def draft_items(
     body: DraftRequest,
+    http_request: Request,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_active_user),
 ) -> dict:
@@ -336,7 +339,7 @@ async def draft_items(
             status_code=422,
             detail="Transcript is too long (max 4,000 characters).",
         )
-    _enforce_draft_rate_limit(str(current_user.id))
+    _enforce_draft_limits(str(current_user.id), client_ip(http_request))
     tz = user_zone(current_user)
     today = local_today(tz)
     user_message = (

@@ -153,6 +153,16 @@ class Settings(BaseSettings):
     HELPER_DRAFT_RATE_LIMIT_PER_MINUTE: int = Field(
         default=10, env="HELPER_DRAFT_RATE_LIMIT_PER_MINUTE"
     )
+    HELPER_DRAFT_IP_RATE_LIMIT_PER_MINUTE: int = Field(
+        default=20, env="HELPER_DRAFT_IP_RATE_LIMIT_PER_MINUTE"
+    )
+    HELPER_DAILY_CAP: int = Field(default=100, env="HELPER_DAILY_CAP")
+    WEEK_PREVIEW_RATE_LIMIT_PER_MINUTE: int = Field(
+        default=10, env="WEEK_PREVIEW_RATE_LIMIT_PER_MINUTE"
+    )
+    WEEK_PREVIEW_IP_RATE_LIMIT_PER_MINUTE: int = Field(
+        default=30, env="WEEK_PREVIEW_IP_RATE_LIMIT_PER_MINUTE"
+    )
 
     def assert_safe_for_environment(self) -> None:
         """Refuse to boot in production with an insecure SECRET_KEY.

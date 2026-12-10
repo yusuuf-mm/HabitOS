@@ -2,7 +2,7 @@
 import logging
 from uuid import uuid4, UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 
@@ -10,6 +10,7 @@ from app.api.deps import get_db, get_current_active_user
 from app.core import settings
 from app.core.constants import period_to_time, PERIODS_PER_DAY
 from app.services import week_planning
+from app.services.rate_limit import client_ip, limiter
 from app.services.day_problem import load_day_problem
 from app.services.metrics import local_today, resolve_day_plan, user_zone
 from app.models import (
@@ -510,6 +511,7 @@ async def forced_include(
 @router.post("/week/preview", response_model=ApiResponse[WeekPreviewResult])
 async def preview_week(
     request: WeekPreviewRequest,
+    http_request: Request,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_active_user),
 ) -> dict:
@@ -518,6 +520,18 @@ async def preview_week(
     Past and failed dates stay in the response as unavailable rows with a
     reason, so the UI never pretends a failed solve produced zero changes.
     """
+    limiter.enforce(
+        f"week-preview:user:{current_user.id}",
+        settings.WEEK_PREVIEW_RATE_LIMIT_PER_MINUTE,
+        60,
+        "Too many week preview requests; try again in a moment.",
+    )
+    limiter.enforce(
+        f"week-preview:ip:{client_ip(http_request)}",
+        settings.WEEK_PREVIEW_IP_RATE_LIMIT_PER_MINUTE,
+        60,
+        "Too many week preview requests from this network; try again in a moment.",
+    )
     try:
         result = await week_planning.preview_week(db, current_user, request.weekStart)
         return ApiResponse(

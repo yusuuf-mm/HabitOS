@@ -11,11 +11,11 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1 import helper as helper_module
 from app.core.config import settings
 from app.models.helper import HelperConfirmation
 from app.models.user import User
 from app.services import llm
+from app.services.rate_limit import limiter
 from tests_integration.support import plan_day
 
 
@@ -24,9 +24,9 @@ DAY = (plan_day() + timedelta(days=1)).isoformat()
 
 @pytest.fixture(autouse=True)
 def _clear_draft_rate_limit():
-    helper_module._DRAFT_ATTEMPTS.clear()
+    limiter.clear()
     yield
-    helper_module._DRAFT_ATTEMPTS.clear()
+    limiter.clear()
 
 
 def _fake_chat(text: str):
