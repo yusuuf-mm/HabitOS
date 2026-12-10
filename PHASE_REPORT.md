@@ -2003,3 +2003,20 @@ f63aac3 fix(frontend): show plain-English password rules and 422 field errors on
 0982a68 ci: daily /health/ready check to keep Supabase Free project active
 2f61b3b test(helper): clear shared rate limiter in integration fixture
 ```
+
+## Motion and interaction refinement
+
+**Changed**
+
+- Added shared, short motion timings and restrained route/panel/completion animations; the existing global `prefers-reduced-motion` rule disables them for reduced-motion users.
+- Added route entry continuity, an entering detail panel and selected-day agenda, calendar focus/press feedback, and an animated completion mark.
+- Improved sidebar/mobile-menu semantics: active-route announcements, named toggle state, focus visibility, and Escape-to-close behavior. Behavior-list actions are visible on touch and keyboard focus, with an accessible name.
+- No API, authentication, data-model, or database behavior changed. Manual calendar drag/resize and Notes remain out of scope because the current product has no such interaction or data contract.
+
+**Checks (actual)**
+
+- Frontend Vitest: **15 files, 98 tests passed**.
+- Frontend ESLint: **exit 0**, 11 existing warnings elsewhere in the project (0 errors).
+- Frontend production build: **exit 0**; existing Browserslist staleness and large-chunk warnings remain.
+- Browser route check: `/dashboard` redirected to `/login`. The preview API returned “The server is not responding,” so authenticated workspace interactions were not available to browser-test. No live user data was changed.
+- Root `npm test` ran all 97 frontend tests successfully, then stopped because backend `pytest` is not installed in this workspace; backend tests remain unverified.

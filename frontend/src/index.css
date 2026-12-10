@@ -372,6 +372,39 @@
     opacity: 1;
   }
 
+  /* Motion vocabulary shared by the authenticated workspace. */
+  :root {
+    --motion-fast: 140ms;
+    --motion-standard: 220ms;
+    --motion-emphasis: 320ms;
+    --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+
+  .motion-route-enter {
+    animation: workspace-enter var(--motion-emphasis) var(--motion-ease) both;
+  }
+
+  .motion-panel-enter {
+    animation: panel-enter var(--motion-standard) var(--motion-ease) both;
+  }
+
+  .motion-item {
+    transition:
+      transform var(--motion-fast) var(--motion-ease),
+      box-shadow var(--motion-standard) var(--motion-ease),
+      background-color var(--motion-standard) var(--motion-ease),
+      border-color var(--motion-standard) var(--motion-ease),
+      color var(--motion-standard) var(--motion-ease);
+  }
+
+  .motion-item:active {
+    transform: scale(0.985);
+  }
+
+  .motion-check {
+    animation: check-arrive var(--motion-standard) var(--motion-ease) both;
+  }
+
   /* Transition Utilities */
   .transition-base {
     @apply transition-all duration-200 ease-out;
@@ -380,6 +413,21 @@
   .transition-fluid {
     transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
+}
+
+@keyframes workspace-enter {
+  from { opacity: 0; transform: translateY(0.45rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes panel-enter {
+  from { opacity: 0; transform: translateY(0.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes check-arrive {
+  from { opacity: 0.55; transform: scale(0.72); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @layer utilities {

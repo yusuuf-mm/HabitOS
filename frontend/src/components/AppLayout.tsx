@@ -9,7 +9,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,15 @@ export function AppLayout() {
   const { isAuthenticated, isLoading, user, logout } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [mobileMenuOpen]);
 
   if (isLoading) {
     return (
@@ -66,7 +75,9 @@ export function AppLayout() {
                 <Link
                   key={item.path}
                   to={item.path}
+                  aria-current={isActive ? "page" : undefined}
                   className={cn(
+                    "motion-item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
                     "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                     isActive
                       ? "bg-sidebar-accent text-sidebar-accent-foreground"
@@ -118,6 +129,9 @@ export function AppLayout() {
         <Button
           variant="ghost"
           size="icon"
+          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-navigation"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
           {mobileMenuOpen ? (
@@ -130,17 +144,18 @@ export function AppLayout() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-background pt-14 lg:hidden">
-          <nav className="space-y-1 p-4">
+        <div className="motion-panel-enter fixed inset-0 z-40 bg-background pt-14 lg:hidden">
+          <nav id="mobile-navigation" aria-label="Mobile navigation" className="space-y-1 p-4">
             {NAV_ITEMS.map((item) => {
               const isActive = location.pathname === item.path;
               return (
                 <Link
                   key={item.path}
                   to={item.path}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg px-4 py-3 text-base font-medium transition-colors",
+                    "motion-item flex items-center gap-3 rounded-lg px-4 py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive
                       ? "bg-accent/10 text-accent"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -168,8 +183,9 @@ export function AppLayout() {
       {/* Main Content */}
       <main className="min-w-0 flex-1 pt-14 lg:pt-0">
         <div
+          key={location.pathname}
           className={cn(
-            "page-content",
+            "page-content motion-route-enter",
             location.pathname === "/dashboard" && "page-content-wide",
           )}
         >
