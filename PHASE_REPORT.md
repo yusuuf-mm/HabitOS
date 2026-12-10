@@ -1920,7 +1920,11 @@ NVIDIA_MODEL_STRONG]`.
 - Frontend signup UX: register password helper text and while-typing prompts
   ("Add: at least 8 characters · one capital letter"), submit guard with a
   plain-English message, and `api.ts` now surfaces FastAPI 422 array-detail
-  messages instead of a bare "status code 422".
+  messages instead of a bare "status code 422". Follow-up: all API errors are
+  translated to plain English in `api.ts` by status/field (402 server waking
+  up, 404 refresh, 405 resend form, 409 account exists/sign in, 422
+  field-specific message, 429 keeps clear backend text, 5xx server trouble,
+  network guidance) so users never see a bare status code.
 - Backend hardening: shared in-memory sliding-window limiter
   (`app/services/rate_limit.py`); per-user (10/min) and per-IP (20/min)
   limits plus a per-user daily cap (100/day, `HELPER_DAILY_CAP`) on
@@ -1975,8 +1979,9 @@ NVIDIA_MODEL_STRONG]`.
 
 **Tests (actual)**
 
-- Frontend full suite: **13 files, 86 passed** (includes 4 new MOCKED
-  RegisterPassword tests). Targeted HelperPanel + WeekPlanDialog: 12 passed.
+- Frontend full suite: **14 files, 96 passed** (includes 4 new MOCKED
+  RegisterPassword tests and 10 new MOCKED apiErrorMessages tests). Targeted
+  HelperPanel + WeekPlanDialog: 12 passed.
 - Backend targeted: `test_rate_limits.py` + `test_llm_provider.py` —
   **11 passed**. Helper integration: **15 passed** (fixture updated to clear
   the shared limiter).
@@ -1984,7 +1989,8 @@ NVIDIA_MODEL_STRONG]`.
   three are local-Postgres `ConnectionRefused` (Docker Desktop not running;
   RLS/restrict tests need the local migrated Postgres). CI provides its own
   Postgres service; see CI link in the PR.
-- MOCKED evidence: `RegisterPassword.test.tsx` (mocked `useAuth`) and
+- MOCKED evidence: `RegisterPassword.test.tsx` (mocked `useAuth`),
+  `apiErrorMessages.test.ts` (pure-function status translations), and
   `test_rate_limits.py` (in-memory limiter, no network/DB) are mocked by
   design and labelled as such.
 
