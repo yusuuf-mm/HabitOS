@@ -57,6 +57,21 @@ describe("Landing", () => {
     expect(screen.getByText("Sample schedule for illustration. Your plan is shaped by your own behaviors and priorities.")).toBeInTheDocument();
   });
 
+  it("lets visitors explore the plan-adjust cycle with an animated selection", () => {
+    renderLanding();
+
+    const cycle = within(screen.getByRole("region", { name: "HabitOS cycle" }));
+    const adjust = cycle.getByRole("button", { name: "3. Adjust as life happens" });
+    expect(adjust).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(adjust);
+
+    expect(adjust).toHaveAttribute("aria-pressed", "true");
+    expect(cycle.getByLabelText("Current cycle explanation")).toHaveTextContent(
+      "Revisit the plan when your day changes",
+    );
+  });
+
   it("mobile menu opens, shows section navigation, and closes on link click", () => {
     renderLanding();
 

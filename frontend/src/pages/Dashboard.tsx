@@ -46,6 +46,8 @@ export default function Dashboard() {
   });
   const rangeRequest = useRef(0);
   const weekRequest = useRef(0);
+  const daysRef = useRef<WeekDayData[]>([]);
+  const pendingDailyMapDate = useRef<string | null>(null);
 
   const setFailure = useCallback((key: keyof typeof failures, failed: boolean) => {
     setFailures((prev) => (prev[key] === failed ? prev : { ...prev, [key]: failed }));
@@ -136,49 +138,58 @@ export default function Dashboard() {
         .sort((a, b) => b.share - a.share),
     );
 
-    setDays((prev) => {
-      const previous = new Map(prev.map((day) => [day.date, day]));
-      return dates.map((date, idx) => {
-        const schedule = schedules[idx];
-        if (!schedule) {
-          // Keep the last response for this day but say it is stale/unavailable;
-          // an empty array here would claim the user has nothing planned.
-          const old = previous.get(date);
-          return {
-            date,
-            sessions: old?.sessions ?? [],
-            commitments: old?.commitments ?? [],
-            deadlines: old?.deadlines ?? [],
-            unavailable: true,
-            planSource: old?.planSource ?? "none",
-          };
-        }
-        const entries = byDate.get(date) ?? previous.get(date)?.commitments ?? [];
-        const oldDeadlines = range === null ? (previous.get(date)?.deadlines ?? []) : [];
+    const previous = new Map(daysRef.current.map((day) => [day.date, day]));
+    const nextDays = dates.map((date, idx) => {
+      const schedule = schedules[idx];
+      if (!schedule) {
+        // Keep the last response for this day but say it is stale/unavailable;
+        // an empty array here would claim the user has nothing planned.
+        const old = previous.get(date);
         return {
           date,
-          sessions: schedule.scheduledBehaviors.map((sb) => ({
-            id: sb.id,
-            title: sb.behavior?.name ?? "Session",
-            startTime: sb.startTime,
-            endTime: sb.endTime,
-            duration: sb.duration,
-            behaviorName: sb.behavior?.name ?? "Session",
-            // A behaviour's main objective is the impact with the highest
-            // impact_score, not the first row returned by the API.
-            objectiveName: highestImpactObjective(sb.behavior?.objectiveImpacts)?.objectiveName,
-            completed: sb.isCompleted,
-            releasedAt: sb.releasedAt ?? null,
-          })),
-          planSource: schedule.planSource ?? "none",
-          commitments: entries.filter((e) => e.kind === "commitment"),
-          deadlines: [
-            ...entries.filter((e) => e.kind === "deadline"),
-            ...oldDeadlines,
-          ],
+          sessions: old?.sessions ?? [],
+          commitments: old?.commitments ?? [],
+          deadlines: old?.deadlines ?? [],
+          unavailable: true,
+          planSource: old?.planSource ?? "none",
         };
-      });
+      }
+      const entries = byDate.get(date) ?? previous.get(date)?.commitments ?? [];
+      const oldDeadlines = range === null ? (previous.get(date)?.deadlines ?? []) : [];
+      return {
+        date,
+        sessions: schedule.scheduledBehaviors.map((sb) => ({
+          id: sb.id,
+          title: sb.behavior?.name ?? "Session",
+          startTime: sb.startTime,
+          endTime: sb.endTime,
+          duration: sb.duration,
+          behaviorName: sb.behavior?.name ?? "Session",
+          // A behaviour's main objective is the impact with the highest
+          // impact_score, not the first row returned by the API.
+          objectiveName: highestImpactObjective(sb.behavior?.objectiveImpacts)?.objectiveName,
+          completed: sb.isCompleted,
+          releasedAt: sb.releasedAt ?? null,
+        })),
+        planSource: schedule.planSource ?? "none",
+        commitments: entries.filter((e) => e.kind === "commitment"),
+        deadlines: [
+          ...entries.filter((e) => e.kind === "deadline"),
+          ...oldDeadlines,
+        ],
+      };
     });
+    daysRef.current = nextDays;
+    setDays(nextDays);
+
+    const pendingDate = pendingDailyMapDate.current;
+    if (pendingDate) {
+      const appliedDay = nextDays.find((day) => day.date === pendingDate);
+      if (appliedDay) {
+        setSelectedBlock({ type: "day", day: appliedDay });
+        pendingDailyMapDate.current = null;
+      }
+    }
   }, [weekStart, setFailure]);
 
   const fetchUpcoming = useCallback(async () => {
@@ -488,7 +499,11 @@ export default function Dashboard() {
         open={weekPlanOpen}
         onOpenChange={setWeekPlanOpen}
         weekStart={iso(weekStart)}
-        onApplied={() => void fetchAll()}
+        onApplied={(date) => {
+          setSelectedDate(date);
+          pendingDailyMapDate.current = date;
+          void fetchAll();
+        }}
       />
 
       <HelperOrb onChanged={() => void fetchAll()} />

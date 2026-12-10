@@ -208,7 +208,7 @@ describe("WeekPlanDialog", () => {
                 },
             ]),
         );
-        const { onApplied } = renderDialog(weekStart);
+        const { onApplied, onOpenChange } = renderDialog(weekStart);
 
         fireEvent.click(
             await screen.findByRole("button", { name: /apply 2 days/i }),
@@ -225,11 +225,23 @@ describe("WeekPlanDialog", () => {
                 },
             }),
         );
-        expect(await screen.findByText("Week planned")).toBeInTheDocument();
-        expect(screen.getByText(/2 days applied/i)).toBeInTheDocument();
-        expect(screen.getByText("1 day skipped")).toBeInTheDocument();
-        expect(screen.getByText(new RegExp(`No feasible plan`))).toBeInTheDocument();
-        expect(onApplied).toHaveBeenCalled();
+        await waitFor(() => {
+            expect(onApplied).toHaveBeenCalledWith(dateAt(weekStart, 0));
+            expect(onOpenChange).toHaveBeenCalledWith(false);
+        });
+    });
+
+    it("announces the apply and Daily Map handoff while the plan is saving", async () => {
+        const weekStart = nextWeekStart();
+        previewWeek.mockResolvedValue(previewResponse(weekStart, [day(weekStart, 0)]));
+        applyWeek.mockReturnValue(new Promise(() => { }));
+
+        renderDialog(weekStart);
+        fireEvent.click(await screen.findByRole("button", { name: /apply 1 day/i }));
+
+        expect(await screen.findByRole("status")).toHaveTextContent(
+            /applying your plan and opening the first planned day in the daily map/i,
+        );
     });
 
     it("keeps the preview and offers a refresh after a changed result diff", async () => {

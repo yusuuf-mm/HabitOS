@@ -724,7 +724,9 @@ describe("DayDetailPanel session and agenda", () => {
             />,
         );
 
-        fireEvent.click(screen.getByRole("button", { name: /deep work \(session\)/i }));
+        expect(screen.getByText("Daily map")).toBeInTheDocument();
+        expect(screen.getByRole("list", { name: /daily map for/i })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: /deep work/i }));
         expect(onOpenBlock).toHaveBeenCalledWith({
             type: "session",
             day,

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { HabitOSLogo } from "@/components/HabitOSLogo";
 import { LandingDayPreview } from "@/components/LandingDayPreview";
+import { HabitCycle } from "@/components/HabitCycle";
 import { useAuth } from "@/hooks/useAuth";
 
 const steps = [
@@ -183,17 +184,13 @@ export default function Landing() {
         </section>
 
         <section className="landing-intentional landing-section" id="intentional-days" aria-labelledby="intentional-title">
-          <div className="landing-intentional-stamp" aria-hidden="true">
-            <span>YOUR TIME</span>
-            <span>YOUR CHOICES</span>
-            <span className="landing-stamp-icon"><CalendarDays size={23} strokeWidth={1.4} /></span>
-          </div>
+          <HabitCycle steps={steps} />
           <div className="landing-intentional-copy">
             <p className="landing-eyebrow">The whole picture, at your pace</p>
-            <h2 id="intentional-title">Progress isn&apos;t just a number.</h2>
+            <h2 id="intentional-title">A plan should bend with your day.</h2>
             <p>
-              See how your planned time lines up with the objectives you choose.
-              Track behaviors, review your week, and adjust your priorities as they evolve.
+              HabitOS gives your intentions a place in the day you have. Review
+              what fits, adjust when life shifts, and keep your priorities in view.
             </p>
             <ul className="landing-value-list">
               <li><Check size={16} aria-hidden="true" /> Behaviors shaped around your own objectives</li>

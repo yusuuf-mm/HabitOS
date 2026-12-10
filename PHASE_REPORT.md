@@ -2020,3 +2020,21 @@ f63aac3 fix(frontend): show plain-English password rules and 422 field errors on
 - Frontend production build: **exit 0**; existing Browserslist staleness and large-chunk warnings remain.
 - Browser route check: `/dashboard` redirected to `/login`. The preview API returned “The server is not responding,” so authenticated workspace interactions were not available to browser-test. No live user data was changed.
 - Root `npm test` ran all 97 frontend tests successfully, then stopped because backend `pytest` is not installed in this workspace; backend tests remain unverified.
+
+## Calendar-to-Daily Map and cycle refinement
+
+**Changed**
+
+- Applying a week plan now closes the planner, refreshes the real schedules, selects the first applied date, and opens that day in the side panel. The save state announces that the Daily Map is opening.
+- The side panel now presents the selected day as a chronological, clickable timeline with session completion, release, fixed-commitment, and deadline states. Entry movement is brief and reduced-motion aware.
+- Replaced the static "Why HabitOS" stamp with a keyboard-accessible plan cycle. Choosing a stage moves the marker around the cycle and updates its explanation; the cycle does not autoplay.
+- Kept the Life Map objective chart still: its values represent a weekly average, so it should not imply that the underlying data is changing in real time. Updated light-theme workspace tokens to a cool neutral surface and higher-contrast green accent.
+- Installed the requested Anatomy skill and the Impeccable skill (which contains the `animate` playbook). The installer flagged Anatomy for conversation-history access and public code-upload capabilities; those operations were not run. Skills remain workspace-local and are not included in the code commit.
+
+**Checks (actual)**
+
+- Frontend Vitest: **15 files, 100 tests passed**.
+- Frontend ESLint: **exit 0**, 11 existing warnings, 0 errors.
+- Frontend Vite production build: **exit 0**; existing stale Browserslist data and large-chunk notices remain.
+- Browser preview at 1280×800 and 390×844: landing page and sample Day Map interaction were visible; selecting "Adjust as life happens" moved the marker and updated the cycle explanation. `/dashboard` redirected to `/login`, where the auth API reported "The server is not responding," so the authenticated apply-to-side-panel transition could not be exercised live. The dialog and panel behavior are covered by component tests; no sign-in attempt or live data change was made.
+- Local TypeScript check remains blocked by **36 existing diagnostics** in other components/services (including missing optional Radix/UI packages and existing API/type mismatches). No diagnostic was reported for the changed cycle, timeline, or dashboard files.
