@@ -2055,3 +2055,24 @@ f63aac3 fix(frontend): show plain-English password rules and 422 field errors on
 - Frontend Vite production build: **exit 0**; existing stale Browserslist data and large-chunk warnings remain.
 - Browser UI review at 986×796 and 390×844: sign-in and registration navigation, password visibility, weak-password validation, and no horizontal overflow at 390px. For isolated UI review, the existing backend-unavailable overlay was hidden in the browser only; no app code was changed for this. The live API remains unreachable, so successful sign-in/signup and live auth errors were not verified.
 - Root `npm test` ran the frontend suite successfully, then stopped because backend `pytest` is not installed in this workspace. Backend tests remain unverified.
+
+## Workspace and onboarding experience redesign (feat/workspace-experience)
+
+Branch `feat/workspace-experience`, merged with `origin/main` (`1f29bae`) at `a553017`. Draft PR only; not merged.
+
+**Changed (frontend only; zero backend, AI prompt, solver, schema, or API changes)**
+
+- **Harmonized design tokens (`index.css`, `tailwind.config.ts`, `usePrefersReducedMotion.ts`):** Unified the authenticated workspace palette with Landing and Auth warm cream paper, espresso charcoal ink, stone borders, forest green accent, and warm amber tokens while keeping all 27 objective colors and reduced-motion safeguards intact. Added `.workspace-surface`, `.workspace-band`, `.tactile-press`, `.reveal-stagger`, `.grid-disclosure`, and SVG `.animate-check-stroke` motion classes.
+- **Sticky pill workspace shell (`AppLayout.tsx`, `Loader.tsx`):** Replaced the 256px dark sidebar with a translucent sticky top pill navigation bar matching Landing and Auth typography, skip link, `"Shape rhythm"` shortcut to `/onboarding`, accessible mobile drawer, and route entry transitions.
+- **Connected onboarding studio (`OnboardingStudio.tsx`, `Onboarding.tsx`, `onboardingStorage.ts`, `useAuth.ts`, `router.tsx`):** Added a 3-beat onboarding experience at `/onboarding` (navigated to on new registration while preserving `/dashboard` for login) using real objective weight updates, behavior creation, optional `HelperPanel` intake, optimization solver execution, and week preview/apply into a first-day schedule reveal.
+- **Daily workspace dashboard (`Dashboard.tsx`, `TodayFlowPanel.tsx`, `PlanHealthRail.tsx`, `WeekCalendar.tsx`, `LifeMap.tsx`, `InsightTiles.tsx`):** Replaced the tall health rail with a compact Plan Health Pulse strip, added `TodayFlowPanel` for chronological daily execution (in-window spotlight, SVG checkmark completion, session release, live remaining-day re-plan diffs, commit day, and declined-habit trade-offs), upgraded `WeekCalendar` with current-time marker and legend disclosure, added interactive priority highlights in `LifeMap`, and added SVG sparklines in `InsightTiles`.
+- **Aligned supporting surfaces (`HelperOrb.tsx`, `HelperPanel.tsx`, `DayDetailPanel.tsx`, `WeightsEditor.tsx`, `BehaviorList.tsx`, `PlanTools.tsx`, `Behaviors.tsx`, `Optimization.tsx`, `Schedule.tsx`, `History.tsx`, `NotFound.tsx`):** Harmonized surfaces, typography, quick helper prompt pills, `wellness` category styling in `BehaviorList`, and updated 404 copy.
+- **Tests (`OnboardingAndTodayFlow.test.tsx`):** Added `MOCKED` unit and component coverage for the 3-step `OnboardingStudio` flow and `TodayFlowPanel` completion and re-plan interactions.
+
+**Checks (actual)**
+
+- Frontend TypeScript (`npx tsc --noEmit`): **exit 0** (0 errors).
+- Frontend Vitest (`npm test`, **MOCKED** API, auth, and WebSocket hooks): **16 files, 105 tests passed**.
+- Frontend ESLint (`npm run lint`): **exit 0**, 0 errors, 11 pre-existing warnings (`HelperPanel.tsx`, `WeekCalendar.tsx`, `Behaviors.tsx`, `Schedule.tsx`, and `ui/*`).
+- Frontend Vite production build (`npm run build`): **exit 0** (`dist/` built cleanly; existing Browserslist age and chunk-size notices remain).
+- **Live browser verification blocker:** An ephemeral SQLite schema (`preview.db` in local scratch) initialized cleanly with `sqlite+aiosqlite` and local Vite (`8080`) and FastAPI `uvicorn` (`8000`) servers started, but the automated browser verifier (`flash`) failed with `RESOURCE_EXHAUSTED (code 429): Individual quota reached`. No local Chromium, Edge, or Playwright CLI was available in the workspace, and a subsequent host restart terminated the local preview processes. Live desktop (`1440x950`) and mobile (`390x844`) visual rendering and end-to-end backend/Vercel preview verification remain pending in a browser.

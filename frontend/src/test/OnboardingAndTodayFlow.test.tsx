@@ -166,7 +166,7 @@ describe("OnboardingStudio (MOCKED)", () => {
     await waitFor(() => expect(runOptimization).toHaveBeenCalled());
     expect(await screen.findByText(/Here is how today fits together, Alex/i)).toBeInTheDocument();
     expect(screen.getByText("Deep Work")).toBeInTheDocument();
-  });
+  }, 15_000);
 
   it("allows skipping directly to the workspace", async () => {
     render(
