@@ -49,7 +49,7 @@ export default function Optimization() {
     <div className="space-y-8">
       {/* Header */}
       <div className="page-header">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+        <p className="font-sans text-xs uppercase tracking-widest text-muted-foreground">
           Mathematical Solver
         </p>
         <h1 className="font-display mt-1 text-4xl text-foreground">Optimization</h1>

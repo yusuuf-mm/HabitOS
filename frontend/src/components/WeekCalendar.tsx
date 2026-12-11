@@ -302,7 +302,7 @@ function CommitmentButton({
         <span className="line-clamp-2">{commitment.title}</span>
       </span>
       {timed && (
-        <span className="block font-mono text-[9.5px] leading-tight text-muted-foreground">
+        <span className="block font-mono text-xs leading-tight text-muted-foreground">
           Fixed {commitment.startTime}–{commitment.endTime}
         </span>
       )}
@@ -780,7 +780,7 @@ export function WeekCalendar({
                   <div className="flex items-center justify-between gap-1">
                     <span
                       className={cn(
-                        "inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full px-1 font-mono text-[11px]",
+                        "inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full px-1 font-mono text-xs",
                         isTodayCell
                           ? "bg-accent font-semibold text-accent-foreground"
                           : "font-medium",
@@ -814,7 +814,7 @@ export function WeekCalendar({
                       itemsForCell.slice(0, 2).map((entry) => (
                         <div
                           key={entry.itemId}
-                          className="truncate rounded border border-dashed border-border bg-secondary/70 px-1 py-0.5 text-[9.5px] text-foreground"
+                          className="truncate rounded border border-dashed border-border bg-secondary/70 px-1 py-0.5 text-xs text-foreground"
                         >
                           {entry.title}
                         </div>
@@ -829,7 +829,7 @@ export function WeekCalendar({
               );
             })}
           </div>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Click any date to inspect its timeline in Daily view.
           </p>
         </div>

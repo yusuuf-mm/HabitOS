@@ -117,7 +117,7 @@ export default function Schedule() {
     <div className="space-y-6">
       {/* Header */}
       <div className="page-header">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+        <p className="font-sans text-xs uppercase tracking-widest text-muted-foreground">
           Daily Execution
         </p>
         <h1 className="font-display mt-1 text-4xl text-foreground">Schedule</h1>

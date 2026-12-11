@@ -159,7 +159,7 @@ export default function Behaviors() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="page-header mb-0">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+          <p className="font-sans text-xs uppercase tracking-widest text-muted-foreground">
             Intentions &amp; Priorities
           </p>
           <h1 className="font-display mt-1 text-4xl text-foreground">Behaviors</h1>

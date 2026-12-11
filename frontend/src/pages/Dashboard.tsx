@@ -528,7 +528,7 @@ export default function Dashboard() {
             <div className="mt-4 grid gap-5 sm:grid-cols-2">
               <div className="space-y-4">
                 <div>
-                  <h3 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                  <h3 className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
                     Overdue
                   </h3>
                   {upcomingSections.overdue.length === 0 ? (
@@ -548,7 +548,7 @@ export default function Dashboard() {
                 </div>
 
                 <div>
-                  <h3 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                  <h3 className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
                     Due soon
                   </h3>
                   {upcomingSections.dueSoon.length === 0 ? (
@@ -570,7 +570,7 @@ export default function Dashboard() {
               </div>
 
               <div>
-                <h3 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                <h3 className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
                   Next 14 days
                 </h3>
                 {upcoming.length === 0 ? (
@@ -605,7 +605,7 @@ export default function Dashboard() {
 
             {upcomingSections.warnings.length > 0 && (
               <div className="mt-5 border-t border-border/70 pt-4">
-                <h3 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                <h3 className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
                   Heads up
                 </h3>
                 <ul className="mt-1.5 space-y-1">
