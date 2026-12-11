@@ -86,7 +86,7 @@ export const OBJECTIVE_PALETTE: Record<string, ObjectiveStyle> = {
     "Wellness",
     "WL",
     "triangle",
-    { swatch: "#E69F00", ink: "#7A5000", tint: "#FBF1DE" },
+    { swatch: "#C98A00", ink: "#7A5000", tint: "#FBF1DE" },
     { swatch: "#F0B429", ink: "#FFD27F", tint: "#352A14" },
   ),
   social: style(
@@ -110,7 +110,7 @@ export const OBJECTIVE_PALETTE: Record<string, ObjectiveStyle> = {
     "Creativity",
     "CR",
     "cross",
-    { swatch: "#F0E442", ink: "#6B5A00", tint: "#F8F4DA" },
+    { swatch: "#B8A600", ink: "#6B5A00", tint: "#F8F4DA" },
     { swatch: "#F0E442", ink: "#F5E27A", tint: "#302C12" },
   ),
   mindfulness: style(

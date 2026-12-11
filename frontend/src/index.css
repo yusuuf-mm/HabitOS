@@ -7,23 +7,23 @@
 @layer base {
   :root {
     /* Harmonized with HabitOS Landing & Auth identity — crisp stone borders on warm cream */
-    --background: 38 30% 94%;
-    --foreground: 80 6% 13%;
+    --background: 43 30% 95%;
+    --foreground: 36 9% 11%;
 
-    --card: 40 45% 99%;
-    --card-foreground: 80 6% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 36 9% 11%;
 
-    --popover: 40 45% 99%;
-    --popover-foreground: 80 6% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 36 9% 11%;
 
-    --primary: 80 6% 13%;
-    --primary-foreground: 40 45% 99%;
+    --primary: 36 9% 11%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 37 22% 89%;
-    --secondary-foreground: 80 6% 13%;
+    --secondary: 43 23% 94%;
+    --secondary-foreground: 36 9% 11%;
 
-    --muted: 37 20% 89%;
-    --muted-foreground: 38 8% 38%;
+    --muted: 43 23% 94%;
+    --muted-foreground: 37 6% 39%;
 
     --accent: 145 63% 30%;
     --accent-foreground: 0 0% 100%;
@@ -31,21 +31,25 @@
     --warm: 29 74% 52%;
     --warm-foreground: 0 0% 100%;
 
-    --destructive: 0 65% 48%;
+    --destructive: 3 71% 41%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 145 60% 30%;
+    --success: 145 63% 30%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 35 85% 46%;
+    --warning: 39 100% 27%;
     --warning-foreground: 0 0% 100%;
 
-    --info: 200 80% 42%;
+    --info: 200 70% 30%;
     --info-foreground: 0 0% 100%;
 
-    --border: 35 18% 74%;
-    --input: 35 18% 72%;
+    --border: 39 6% 51%;
+    --input: 39 6% 51%;
     --ring: 145 63% 30%;
+    --border-strong: 39 6% 51%;
+    --hairline: 0 0% 92%;
+    --shadow-1: 0 1px 2px rgb(31 29 26 / 0.05);
+    --shadow-2: 0 12px 32px rgb(31 29 26 / 0.14);
 
     --radius: 0.75rem;
 
@@ -115,7 +119,7 @@
     --objective-learning: #CC79A7;
     --objective-learning-ink: #8E3E67;
     --objective-learning-tint: #F7EAF2;
-    --objective-wellness: #E69F00;
+    --objective-wellness: #C98A00;
     --objective-wellness-ink: #7A5000;
     --objective-wellness-tint: #FBF1DE;
     --objective-social: #D55E00;
@@ -124,7 +128,7 @@
     --objective-financial: #56B4E9;
     --objective-financial-ink: #175E82;
     --objective-financial-tint: #E7F4FA;
-    --objective-creativity: #F0E442;
+    --objective-creativity: #B8A600;
     --objective-creativity-ink: #6B5A00;
     --objective-creativity-tint: #F8F4DA;
     --objective-mindfulness: #52525B;
@@ -136,23 +140,23 @@
   }
 
   .dark {
-    --background: 222 28% 6%;
-    --foreground: 210 20% 94%;
+    --background: 220 29% 6%;
+    --foreground: 213 33% 95%;
 
-    --card: 222 24% 9%;
-    --card-foreground: 210 20% 94%;
+    --card: 222 27% 10%;
+    --card-foreground: 213 33% 95%;
 
-    --popover: 222 24% 11%;
-    --popover-foreground: 210 20% 94%;
+    --popover: 222 28% 12%;
+    --popover-foreground: 213 33% 95%;
 
-    --primary: 210 20% 94%;
-    --primary-foreground: 222 28% 6%;
+    --primary: 213 33% 95%;
+    --primary-foreground: 220 29% 6%;
 
-    --secondary: 220 20% 14%;
-    --secondary-foreground: 210 20% 94%;
+    --secondary: 224 30% 15%;
+    --secondary-foreground: 213 33% 95%;
 
-    --muted: 220 18% 15%;
-    --muted-foreground: 218 14% 64%;
+    --muted: 219 18% 15%;
+    --muted-foreground: 218 13% 65%;
 
     --accent: 162 66% 45%;
     --accent-foreground: 222 28% 6%;
@@ -160,7 +164,7 @@
     --warm: 30 85% 58%;
     --warm-foreground: 222 28% 6%;
 
-    --destructive: 0 64% 54%;
+    --destructive: 7 85% 65%;
     --destructive-foreground: 0 0% 100%;
 
     --success: 155 60% 45%;
@@ -169,19 +173,23 @@
     --warning: 36 90% 56%;
     --warning-foreground: 222 28% 6%;
 
-    --info: 200 82% 55%;
+    --info: 202 77% 71%;
     --info-foreground: 222 28% 6%;
 
-    --border: 220 18% 20%;
-    --input: 220 18% 22%;
+    --border: 217 18% 44%;
+    --input: 217 18% 44%;
     --ring: 162 66% 45%;
+    --border-strong: 217 18% 44%;
+    --hairline: 219 25% 16%;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
+    --shadow-2: 0 12px 32px rgb(0 0 0 / 0.5);
 
     --sidebar-background: 222 28% 5%;
-    --sidebar-foreground: 210 20% 94%;
+    --sidebar-foreground: 213 33% 95%;
     --sidebar-primary: 162 66% 45%;
     --sidebar-primary-foreground: 222 28% 6%;
     --sidebar-accent: 220 20% 12%;
-    --sidebar-accent-foreground: 210 20% 94%;
+    --sidebar-accent-foreground: 213 33% 95%;
     --sidebar-border: 220 18% 16%;
     --sidebar-ring: 162 66% 45%;
 
