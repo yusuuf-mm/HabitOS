@@ -3,6 +3,7 @@ import { AppLayout } from "@/components/AppLayout";
 import Landing from "@/pages/Landing";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
+import Onboarding from "@/pages/Onboarding";
 import Dashboard from "@/pages/Dashboard";
 import Behaviors from "@/pages/Behaviors";
 import Optimization from "@/pages/Optimization";
@@ -17,6 +18,9 @@ export function AppRouter() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+
+      {/* Protected Onboarding Studio */}
+      <Route path="/onboarding" element={<Onboarding />} />
 
       {/* Protected Routes */}
       <Route element={<AppLayout />}>

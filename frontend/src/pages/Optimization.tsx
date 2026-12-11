@@ -49,7 +49,10 @@ export default function Optimization() {
     <div className="space-y-8">
       {/* Header */}
       <div className="page-header">
-        <h1 className="page-title">Optimization</h1>
+        <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+          Mathematical Solver
+        </p>
+        <h1 className="font-display mt-1 text-4xl text-foreground">Optimization</h1>
         <p className="page-subtitle">
           Run the optimization engine to generate your optimal daily schedule
         </p>

@@ -14,9 +14,21 @@ import { localISODate } from "@/lib/localDate";
 
 type OrbState = HelperOrbState | "unavailable";
 
-export function HelperOrb({ onChanged }: { onChanged?: () => void }) {
+export function HelperOrb({
+  onChanged,
+  openTriggerNonce,
+}: {
+  onChanged?: () => void;
+  openTriggerNonce?: number;
+}) {
   const [state, setState] = useState<OrbState>("idle");
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (openTriggerNonce && openTriggerNonce > 0) {
+      setOpen(true);
+    }
+  }, [openTriggerNonce]);
   const [voiceTranscript, setVoiceTranscript] = useState<
     { text: string; nonce: number } | undefined
   >(undefined);
@@ -107,7 +119,7 @@ export function HelperOrb({ onChanged }: { onChanged?: () => void }) {
         type="button"
         aria-label={`Plan assistant${stateLabel[displayState] ? ` — ${stateLabel[displayState]}` : ""}`}
         onClick={openPanel}
-        className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card shadow-lg sm:bottom-6 sm:right-6"
+        className="tactile-press fixed bottom-6 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-border/90 bg-card shadow-lg hover:border-accent/50 hover:shadow-xl sm:bottom-6 sm:right-6"
       >
         <svg
           viewBox="0 0 40 40"
@@ -171,7 +183,7 @@ export function HelperOrb({ onChanged }: { onChanged?: () => void }) {
         <div
           role="dialog"
           aria-label="Plan assistant"
-          className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-2xl border border-border bg-card p-4 shadow-lg sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-auto sm:max-h-[calc(100vh-2rem)] sm:w-[26rem] sm:max-w-[92vw] sm:rounded-xl"
+          className="reveal-stagger fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-2xl border border-border bg-card p-5 shadow-xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:top-auto sm:max-h-[calc(100vh-2.5rem)] sm:w-[27rem] sm:max-w-[92vw] sm:rounded-2xl"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold">Plan assistant</h2>

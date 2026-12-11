@@ -112,14 +112,17 @@ export default function Schedule() {
     <div className="space-y-6">
       {/* Header */}
       <div className="page-header">
-        <h1 className="page-title">Schedule</h1>
+        <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+          Daily Execution
+        </p>
+        <h1 className="font-display mt-1 text-4xl text-foreground">Schedule</h1>
         <p className="page-subtitle">
           Your optimized daily schedule with time-blocked behaviors
         </p>
       </div>
 
       {/* Date Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-muted/30 p-4">
+      <div className="workspace-surface flex flex-wrap items-center justify-between gap-4 p-4">
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" onClick={handlePrevDay}>
             <ChevronLeft className="h-4 w-4" />

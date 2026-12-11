@@ -52,14 +52,17 @@ export default function History() {
     <div className="space-y-6">
       {/* Header */}
       <div className="page-header">
-        <h1 className="page-title">Optimization History</h1>
+        <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+          Solver Ledger
+        </p>
+        <h1 className="font-display mt-1 text-4xl text-foreground">Optimization History</h1>
         <p className="page-subtitle">
           View past optimization runs and their results
         </p>
       </div>
 
       {/* Summary Stats */}
-      <div className="flex flex-wrap gap-4 rounded-lg border border-border bg-muted/30 p-4">
+      <div className="workspace-surface flex flex-wrap gap-6 px-5 py-3.5">
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground">Total Runs:</span>
           <span className="font-medium text-foreground">{runs.length}</span>

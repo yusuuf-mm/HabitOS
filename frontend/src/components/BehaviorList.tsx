@@ -32,7 +32,8 @@ const categoryColors: Record<BehaviorCategory, string> = {
   social: "bg-warning/10 text-warning border-warning/20",
   financial: "bg-foreground/10 text-foreground border-foreground/20",
   creativity: "bg-destructive/10 text-destructive border-destructive/20",
-  mindfulness: "bg-purple-500/10 text-purple-600 border-purple-500/20",
+  mindfulness: "bg-zinc-500/10 text-zinc-700 border-zinc-500/20 dark:text-zinc-300",
+  wellness: "bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-300",
 };
 
 const categoryLabels: Record<BehaviorCategory, string> = {
@@ -43,6 +44,7 @@ const categoryLabels: Record<BehaviorCategory, string> = {
   financial: "Financial",
   creativity: "Creativity",
   mindfulness: "Mindfulness",
+  wellness: "Wellness",
 };
 
 export function BehaviorList({

@@ -53,10 +53,10 @@ export function WeightsEditor() {
   const total = Object.values(draft).reduce((sum, value) => sum + value, 0);
 
   return (
-    <div className="space-y-3 rounded-lg border border-border bg-muted/20 p-4">
+    <div className="workspace-surface space-y-4 p-5 sm:p-6">
       <div className="flex items-center gap-2">
         <Scale className="h-4 w-4 text-accent" />
-        <h2 className="text-sm font-medium text-foreground">What matters to you</h2>
+        <h2 className="text-sm font-semibold text-foreground">What matters to you</h2>
       </div>
       <p className="text-xs text-muted-foreground">
         These weights decide what the planner favours. They are stored as a
