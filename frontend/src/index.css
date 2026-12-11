@@ -2,57 +2,65 @@
 @tailwind components;
 @tailwind utilities;
 
-/* HabitOS — Premium Utilitarian Minimalism Design System */
+/* HabitOS — Living Daily Workspace Design System */
 
 @layer base {
   :root {
-    --background: 40 20% 98%;
-    --foreground: 24 10% 10%;
+    --background: 38 30% 97%;
+    --foreground: 28 14% 12%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 24 10% 10%;
+    --card: 38 25% 99%;
+    --card-foreground: 28 14% 12%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 24 10% 10%;
+    --popover: 38 25% 99%;
+    --popover-foreground: 28 14% 12%;
 
-    --primary: 24 10% 10%;
-    --primary-foreground: 40 20% 98%;
+    --primary: 28 14% 14%;
+    --primary-foreground: 38 30% 97%;
 
-    --secondary: 40 15% 95%;
-    --secondary-foreground: 24 10% 10%;
+    --secondary: 36 20% 93%;
+    --secondary-foreground: 28 14% 15%;
 
-    --muted: 40 15% 95%;
-    --muted-foreground: 24 5% 45%;
+    --muted: 36 18% 93%;
+    --muted-foreground: 28 8% 43%;
 
-    --accent: 170 45% 36%;
+    --accent: 168 48% 34%;
     --accent-foreground: 0 0% 100%;
+
+    --warm: 28 60% 44%;
+    --warm-foreground: 0 0% 100%;
 
     --destructive: 0 65% 48%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 145 55% 38%;
+    --success: 145 55% 36%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 35 85% 48%;
+    --warning: 35 85% 46%;
     --warning-foreground: 0 0% 100%;
 
-    --info: 200 80% 44%;
+    --info: 200 80% 42%;
     --info-foreground: 0 0% 100%;
 
-    --border: 24 12% 90%;
-    --input: 24 12% 90%;
-    --ring: 170 45% 36%;
+    --border: 34 15% 88%;
+    --input: 34 15% 86%;
+    --ring: 168 48% 34%;
 
-    --radius: 0.625rem;
+    --radius: 0.75rem;
 
-    --sidebar-background: 24 10% 10%;
-    --sidebar-foreground: 40 20% 98%;
-    --sidebar-primary: 170 45% 36%;
+    /* Motion curves — exponential deceleration, no bounce */
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+    --sidebar-background: 28 14% 10%;
+    --sidebar-foreground: 38 30% 97%;
+    --sidebar-primary: 168 48% 34%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 24 10% 16%;
-    --sidebar-accent-foreground: 40 20% 98%;
-    --sidebar-border: 24 10% 16%;
-    --sidebar-ring: 170 45% 36%;
+    --sidebar-accent: 28 12% 16%;
+    --sidebar-accent-foreground: 38 30% 97%;
+    --sidebar-border: 28 12% 16%;
+    --sidebar-ring: 168 48% 34%;
 
     /* Fixed objective palette — Okabe–Ito inspired, mirrored in objectivePalette.ts */
     --objective-health: #0072B2;
@@ -85,28 +93,31 @@
   }
 
   .dark {
-    --background: 24 8% 5%;
-    --foreground: 40 15% 92%;
+    --background: 26 10% 7%;
+    --foreground: 36 18% 92%;
 
-    --card: 24 8% 7%;
-    --card-foreground: 40 15% 92%;
+    --card: 26 9% 10%;
+    --card-foreground: 36 18% 92%;
 
-    --popover: 24 8% 7%;
-    --popover-foreground: 40 15% 92%;
+    --popover: 26 9% 10%;
+    --popover-foreground: 36 18% 92%;
 
-    --primary: 40 15% 92%;
-    --primary-foreground: 24 8% 5%;
+    --primary: 36 18% 92%;
+    --primary-foreground: 26 10% 7%;
 
-    --secondary: 24 8% 12%;
-    --secondary-foreground: 40 15% 92%;
+    --secondary: 26 8% 14%;
+    --secondary-foreground: 36 18% 92%;
 
-    --muted: 24 8% 12%;
-    --muted-foreground: 24 5% 55%;
+    --muted: 26 8% 14%;
+    --muted-foreground: 30 7% 58%;
 
-    --accent: 170 50% 42%;
+    --accent: 168 50% 44%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 60% 45%;
+    --warm: 30 65% 56%;
+    --warm-foreground: 26 10% 7%;
+
+    --destructive: 0 60% 48%;
     --destructive-foreground: 0 0% 100%;
 
     --success: 145 50% 42%;
@@ -118,9 +129,9 @@
     --info: 200 75% 50%;
     --info-foreground: 0 0% 100%;
 
-    --border: 24 8% 14%;
-    --input: 24 8% 14%;
-    --ring: 170 50% 42%;
+    --border: 26 8% 16%;
+    --input: 26 8% 16%;
+    --ring: 168 50% 44%;
 
     --sidebar-background: 24 8% 4%;
     --sidebar-foreground: 40 15% 92%;
@@ -261,11 +272,80 @@
   }
 
   .page-content {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16;
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:py-10;
   }
 
   .page-content-wide {
-    @apply max-w-none;
+    @apply max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:py-10;
+  }
+
+  /* Open editorial workspace surfaces (without heavy card boxing) */
+  .workspace-surface {
+    @apply rounded-2xl border border-border/80 bg-card/85 transition-colors duration-200;
+  }
+
+  .workspace-band {
+    @apply border-t border-border/75 pt-8;
+  }
+
+  .tactile-press {
+    transition:
+      transform 160ms var(--ease-out-expo),
+      background-color 180ms var(--ease-out-quart),
+      border-color 180ms var(--ease-out-quart),
+      color 180ms var(--ease-out-quart),
+      box-shadow 220ms var(--ease-out-quart);
+  }
+
+  .tactile-press:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .reveal-stagger {
+    animation: fade-up-enter 380ms var(--ease-out-expo) both;
+    animation-delay: calc(min(var(--stagger, 0), 8) * 45ms);
+  }
+
+  .grid-disclosure {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 260ms var(--ease-out-expo), opacity 220ms var(--ease-out-quart);
+    opacity: 0;
+  }
+
+  .grid-disclosure[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .grid-disclosure > div {
+    overflow: hidden;
+  }
+
+  @keyframes fade-up-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes check-stroke {
+    from {
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .animate-check-stroke {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 0;
+    animation: check-stroke 280ms var(--ease-out-expo) forwards;
   }
 
   .page-header {

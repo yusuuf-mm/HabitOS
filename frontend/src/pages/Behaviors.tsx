@@ -157,16 +157,19 @@ export default function Behaviors() {
       <WeightsEditor />
 
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="page-header mb-0">
-          <h1 className="page-title">Behaviors</h1>
+          <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+            Intentions &amp; Priorities
+          </p>
+          <h1 className="font-display mt-1 text-4xl text-foreground">Behaviors</h1>
           <p className="page-subtitle">
             Define and manage your daily behaviors for optimization
           </p>
         </div>
         <Button
           onClick={() => setDialogOpen(true)}
-          className="gap-2 bg-accent text-accent-foreground hover:bg-accent/90"
+          className="tactile-press gap-2 rounded-full bg-accent px-5 text-accent-foreground hover:bg-accent/90"
         >
           <Plus className="h-4 w-4" />
           Add Behavior
@@ -174,7 +177,7 @@ export default function Behaviors() {
       </div>
 
       {/* Stats Summary */}
-      <div className="flex flex-wrap gap-4 rounded-lg border border-border bg-muted/30 p-4">
+      <div className="workspace-surface flex flex-wrap gap-6 px-5 py-3.5">
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground">Total:</span>
           <span className="font-medium text-foreground">{behaviors.length}</span>

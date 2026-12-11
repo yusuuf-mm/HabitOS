@@ -355,11 +355,11 @@ export function HelperPanel({
     voiceProps.status.state === "error" ? voiceProps.status.message : null;
 
   return (
-    <div className="space-y-4 rounded-lg border border-border bg-muted/20 p-4">
+    <div className="space-y-4 rounded-2xl border border-border/80 bg-background/60 p-4">
       <div className="space-y-1">
-        <h2 className="text-sm font-medium text-foreground">Plan things in plain words</h2>
-        <p className="text-xs text-muted-foreground">
-          Describe what you need to do and check it before adding it to your plan.
+        <h2 className="text-sm font-semibold text-foreground">Plan things in plain words</h2>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Describe appointments, errands, or deadlines as you would say them, then review before saving.
         </p>
       </div>
 
@@ -650,8 +650,25 @@ export function HelperPanel({
                   placeholder="For example: I have a dentist appointment on Tuesday at 10:00 for 45 minutes."
                   maxLength={4000}
                   rows={3}
-                  className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-input bg-card px-3.5 py-2.5 text-sm transition-colors focus:border-accent focus:outline-none"
                 />
+                {!transcript && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {[
+                      "Dentist on Tuesday at 10:00 for 45 minutes",
+                      "Project report deadline this Friday",
+                    ].map((example) => (
+                      <button
+                        key={example}
+                        type="button"
+                        onClick={() => setTranscript(example)}
+                        className="rounded-full border border-border/80 bg-card px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
+                      >
+                        {example}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <p className="text-xs text-muted-foreground">
                   {transcript.length} / 4000 characters
                 </p>

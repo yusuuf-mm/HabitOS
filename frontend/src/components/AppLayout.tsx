@@ -1,25 +1,26 @@
 import { Navigate, Outlet, Link, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard,
-  Target,
+  LayoutGrid,
+  Compass,
   Sparkles,
-  Calendar,
+  CalendarClock,
   History,
   LogOut,
   Menu,
   X,
+  SlidersHorizontal,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import { HabitOSLogo } from "@/components/HabitOSLogo";
 
 const NAV_ITEMS = [
-  { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { path: "/behaviors", label: "Behaviors", icon: Target },
-  { path: "/optimization", label: "Optimization", icon: Sparkles },
-  { path: "/schedule", label: "Schedule", icon: Calendar },
+  { path: "/dashboard", label: "Workspace", icon: LayoutGrid },
+  { path: "/behaviors", label: "Habits & Priorities", icon: Compass },
+  { path: "/schedule", label: "Day View", icon: CalendarClock },
+  { path: "/optimization", label: "Solver", icon: Sparkles },
   { path: "/history", label: "History", icon: History },
 ];
 
@@ -28,12 +29,27 @@ export function AppLayout() {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileMenuOpen]);
+
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" />
-          <p className="text-muted-foreground">Loading...</p>
+      <div className="flex min-h-[100dvh] items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border bg-card">
+            <HabitOSLogo className="h-5 w-5 text-accent motion-safe:animate-pulse" />
+          </div>
+          <p className="text-sm text-muted-foreground">Opening your workspace...</p>
         </div>
       </div>
     );
@@ -43,95 +59,115 @@ export function AppLayout() {
     return <Navigate to="/login" replace />;
   }
 
-  return (
-    <div className="flex min-h-screen bg-background">
-      {/* Desktop Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-sidebar-border bg-sidebar lg:block">
-        <div className="flex h-full flex-col">
-          {/* Logo */}
-          <div className="flex h-16 items-center gap-2 border-b border-sidebar-border px-6">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sidebar-primary">
-              <HabitOSLogo className="h-5 w-5 text-sidebar-primary-foreground" />
-            </div>
-            <span className="text-lg font-semibold text-sidebar-foreground">
-              HabitOS
-            </span>
-          </div>
+  const initial = (user?.name?.trim().charAt(0) || user?.email?.charAt(0) || "U").toUpperCase();
 
-          {/* Navigation */}
-          <nav className="flex-1 space-y-1 p-4">
+  return (
+    <div className="min-h-[100dvh] bg-background text-foreground">
+      <a
+        href="#workspace-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+      >
+        Skip to workspace
+      </a>
+
+      {/* Unified Floating Workspace Header */}
+      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+          {/* Brand */}
+          <Link
+            to="/dashboard"
+            className="flex items-center gap-2.5 rounded-xl py-1 pr-2 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent/12 text-accent ring-1 ring-accent/25">
+              <HabitOSLogo className="h-4.5 w-4.5" />
+            </span>
+            <span className="font-semibold tracking-tight text-foreground">HabitOS</span>
+          </Link>
+
+          {/* Desktop Pill Navigation */}
+          <nav
+            aria-label="Primary workspace navigation"
+            className="hidden items-center gap-1 rounded-full border border-border/80 bg-secondary/65 p-1 lg:flex"
+          >
             {NAV_ITEMS.map((item) => {
               const isActive = location.pathname === item.path;
               return (
                 <Link
                   key={item.path}
                   to={item.path}
+                  aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    "tactile-press flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                      : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                      ? "bg-card text-foreground shadow-sm ring-1 ring-border/70"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <item.icon className="h-5 w-5" />
-                  {item.label}
+                  <item.icon className="h-3.5 w-3.5" strokeWidth={1.8} />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* User Section */}
-          <div className="border-t border-sidebar-border p-4">
-            <div className="flex items-center gap-3 rounded-lg px-3 py-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sidebar-accent text-sm font-medium text-sidebar-accent-foreground">
-                {user?.name?.charAt(0) || "U"}
+          {/* Right User & Quick Actions */}
+          <div className="hidden items-center gap-2 lg:flex">
+            <Link
+              to="/onboarding"
+              className="tactile-press inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/70 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-accent/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              title="Guided setup for priorities and habits"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-accent" />
+              <span>Shape rhythm</span>
+            </Link>
+
+            <div className="flex items-center gap-2.5 pl-2">
+              <div
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-secondary text-xs font-semibold text-foreground"
+                title={user?.email}
+              >
+                {initial}
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="truncate text-sm font-medium text-sidebar-foreground">
-                  {user?.name}
-                </p>
-                <p className="truncate text-xs text-sidebar-foreground/60">
-                  {user?.email}
+              <div className="hidden max-w-[130px] xl:block">
+                <p className="truncate text-xs font-medium text-foreground">
+                  {user?.name || "Workspace"}
                 </p>
               </div>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={logout}
-                className="h-8 w-8 text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent"
+                aria-label="Sign out"
+                title="Sign out"
+                className="h-8 w-8 rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
               >
                 <LogOut className="h-4 w-4" />
               </Button>
             </div>
           </div>
-        </div>
-      </aside>
 
-      {/* Mobile Header */}
-      <div className="fixed inset-x-0 top-0 z-50 flex h-14 items-center justify-between border-b border-border bg-background px-4 lg:hidden">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent">
-            <HabitOSLogo className="h-4 w-4 text-accent-foreground" />
-          </div>
-          <span className="font-semibold text-foreground">HabitOS</span>
+          {/* Mobile Menu Trigger */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-10 w-10 rounded-full lg:hidden"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="workspace-mobile-nav"
+            aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? (
-            <X className="h-5 w-5" />
-          ) : (
-            <Menu className="h-5 w-5" />
-          )}
-        </Button>
-      </div>
+      </header>
 
-      {/* Mobile Menu */}
+      {/* Mobile Navigation Sheet */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-background pt-14 lg:hidden">
-          <nav className="space-y-1 p-4">
+        <div
+          id="workspace-mobile-nav"
+          className="fixed inset-x-0 bottom-0 top-16 z-40 flex flex-col justify-between bg-background/95 p-5 backdrop-blur-md lg:hidden"
+        >
+          <nav aria-label="Mobile workspace navigation" className="space-y-1.5">
             {NAV_ITEMS.map((item) => {
               const isActive = location.pathname === item.path;
               return (
@@ -140,23 +176,42 @@ export function AppLayout() {
                   to={item.path}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg px-4 py-3 text-base font-medium transition-colors",
+                    "flex min-h-[44px] items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors",
                     isActive
-                      ? "bg-accent/10 text-accent"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      ? "bg-accent/10 text-accent ring-1 ring-accent/20"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                   )}
                 >
                   <item.icon className="h-5 w-5" />
-                  {item.label}
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
+
+            <Link
+              to="/onboarding"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex min-h-[44px] items-center gap-3 rounded-xl px-4 py-3 text-base font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+            >
+              <SlidersHorizontal className="h-5 w-5 text-accent" />
+              <span>Shape rhythm</span>
+            </Link>
           </nav>
-          <div className="absolute bottom-0 left-0 right-0 border-t border-border p-4">
+
+          <div className="space-y-3 border-t border-border pt-4">
+            <div className="flex items-center gap-3 px-2">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-secondary text-sm font-semibold">
+                {initial}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-foreground">{user?.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
+              </div>
+            </div>
             <Button
               variant="outline"
               onClick={logout}
-              className="w-full justify-start gap-3"
+              className="min-h-[44px] w-full justify-start gap-3 rounded-xl"
             >
               <LogOut className="h-4 w-4" />
               Sign out
@@ -166,11 +221,10 @@ export function AppLayout() {
       )}
 
       {/* Main Content */}
-      <main className="min-w-0 flex-1 pt-14 lg:pt-0">
+      <main id="workspace-main" className="min-w-0 flex-1">
         <div
           className={cn(
-            "page-content",
-            location.pathname === "/dashboard" && "page-content-wide",
+            location.pathname === "/dashboard" ? "page-content-wide" : "page-content",
           )}
         >
           <Outlet />

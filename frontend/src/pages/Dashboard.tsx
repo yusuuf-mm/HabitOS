@@ -1,14 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  CalendarRange,
+  ChevronLeft,
+  ChevronRight,
+  MessageSquareText,
+  Sparkles,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageLoader } from "@/components/Loader";
 import { PlanHealthRail } from "@/components/PlanHealthRail";
+import { TodayFlowPanel } from "@/components/TodayFlowPanel";
 import { WeekCalendar } from "@/components/WeekCalendar";
 import { DayDetailPanel } from "@/components/DayDetailPanel";
 import { WeekPlanDialog } from "@/components/WeekPlanDialog";
 import { InsightTiles } from "@/components/InsightTiles";
 import { LifeMap } from "@/components/LifeMap";
 import { HelperOrb } from "@/components/HelperOrb";
+import { hasSeenOnboarding, markOnboardingSeen } from "@/lib/onboardingStorage";
+import { useAuthStore } from "@/store/authStore";
+import { useScheduleWebSocket } from "@/hooks/useScheduleWebSocket";
 import { apiClient } from "@/services/apiClient";
 import { addDays, localISODate, mondayOf } from "@/lib/localDate";
 import { highestImpactObjective } from "@/lib/objectivePalette";
@@ -23,12 +35,24 @@ import type {
 
 const iso = localISODate;
 
+function timeGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 export default function Dashboard() {
+  const user = useAuthStore((s) => s.user);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [series, setSeries] = useState<SeriesDay[]>([]);
   const [rangeDays, setRangeDays] = useState(7);
   const [weekStart, setWeekStart] = useState<Date>(() => mondayOf(new Date()));
   const [weekPlanOpen, setWeekPlanOpen] = useState(false);
+  const [assistantOpenNonce, setAssistantOpenNonce] = useState(0);
+  const [onboardingDismissed, setOnboardingDismissed] = useState(() =>
+    hasSeenOnboarding(user?.id),
+  );
   const [days, setDays] = useState<WeekDayData[]>([]);
   const [selectedDate, setSelectedDate] = useState(iso(new Date()));
   const [selectedBlock, setSelectedBlock] = useState<SelectedBlock | null>(null);
@@ -76,7 +100,6 @@ export default function Dashboard() {
       setFailure("series", false);
     } catch {
       if (requestId !== rangeRequest.current) return;
-      // Keep the last good series: a failed request is not an empty history.
       setFailure("series", true);
     }
   }, [rangeDays, setFailure]);
@@ -111,10 +134,6 @@ export default function Dashboard() {
       byDate.set(entry.date, list);
     }
 
-    // The life map reads each day's resolved plan, not the optimization-history
-    // call (whose runs are dated by creation time and can be empty for a week
-    // that is fully planned). Average each objective's share across the days
-    // that actually reported it.
     const totals = new Map<string, { pct: number; count: number }>();
     for (const schedule of schedules) {
       for (const score of schedule?.objectiveScores ?? []) {
@@ -141,8 +160,6 @@ export default function Dashboard() {
       return dates.map((date, idx) => {
         const schedule = schedules[idx];
         if (!schedule) {
-          // Keep the last response for this day but say it is stale/unavailable;
-          // an empty array here would claim the user has nothing planned.
           const old = previous.get(date);
           return {
             date,
@@ -164,8 +181,6 @@ export default function Dashboard() {
             endTime: sb.endTime,
             duration: sb.duration,
             behaviorName: sb.behavior?.name ?? "Session",
-            // A behaviour's main objective is the impact with the highest
-            // impact_score, not the first row returned by the API.
             objectiveName: highestImpactObjective(sb.behavior?.objectiveImpacts)?.objectiveName,
             completed: sb.isCompleted,
             releasedAt: sb.releasedAt ?? null,
@@ -190,7 +205,6 @@ export default function Dashboard() {
       setUpcoming(result);
       setFailure("upcoming", false);
     } catch {
-      // Keep the last good list; a failed request is not "nothing upcoming".
       setFailure("upcoming", true);
     }
   }, [setFailure]);
@@ -218,6 +232,12 @@ export default function Dashboard() {
     ]);
   }, [fetchSummary, fetchSeries, fetchWeek, fetchUpcoming, fetchHelperStatus]);
 
+  useScheduleWebSocket({
+    onUpdate: useCallback(() => {
+      void fetchAll();
+    }, [fetchAll]),
+  });
+
   useEffect(() => {
     rangeRequest.current += 1;
     void fetchSummary();
@@ -239,10 +259,11 @@ export default function Dashboard() {
     const overdue = deadlines.filter((e) => (e.dueOn ?? e.date) < today);
     const dueSoon = deadlines.filter((e) => {
       const d = e.dueOn ?? e.date;
-      const diff = Math.round((new Date(`${d}T00:00:00`).getTime() - new Date(`${today}T00:00:00`).getTime()) / 86400000);
+      const diff = Math.round(
+        (new Date(`${d}T00:00:00`).getTime() - new Date(`${today}T00:00:00`).getTime()) / 86400000,
+      );
       return diff >= 0 && diff <= 3;
     });
-    // A recurring item emits the same warning on every occurrence. Show it once.
     const seen = new Set<string>();
     const warnings = upcoming
       .flatMap((e) => (e.warnings ?? []).map((w) => ({ title: e.title, warning: w })))
@@ -266,7 +287,7 @@ export default function Dashboard() {
         <Button
           variant="outline"
           size="sm"
-          className="mt-3"
+          className="mt-3 rounded-full"
           onClick={() => {
             setIsLoading(true);
             void fetchAll();
@@ -293,19 +314,100 @@ export default function Dashboard() {
     void fetchAll();
   };
   const anyFailure = Object.values(failures).some(Boolean);
+  const selectedDay = days.find((d) => d.date === selectedDate) ?? days[0] ?? null;
+  const firstName = user?.name?.trim().split(/\s+/)[0];
+  const showSetupInvitation =
+    summary?.stats.totalBehaviors === 0 && !onboardingDismissed;
 
   return (
-    <div className="font-sans">
-      <header className="mb-6">
-        <h1 className="font-display text-4xl text-foreground">Your week, at a glance</h1>
-        <p className="mt-1 text-muted-foreground">
-          {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
-          {helperText ? ` · ${helperText}` : ""}
-        </p>
+    <div className="space-y-7 font-sans">
+      {/* Editorial Workspace Header */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+            {new Date().toLocaleDateString("en-US", {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+            })}
+            {helperText ? ` · ${helperText}` : ""}
+          </p>
+          <h1 className="font-display mt-1 text-4xl text-foreground sm:text-5xl">
+            {firstName ? `${timeGreeting()}, ${firstName}.` : "Your week, at a glance"}
+          </h1>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setAssistantOpenNonce((n) => n + 1)}
+            className="tactile-press gap-1.5 rounded-full"
+          >
+            <MessageSquareText className="h-4 w-4 text-accent" />
+            Ask assistant
+          </Button>
+          <Button
+            size="sm"
+            disabled={!canPlanWeek}
+            title={canPlanWeek ? undefined : "This week is entirely in the past."}
+            onClick={() => setWeekPlanOpen(true)}
+            className="tactile-press gap-1.5 rounded-full bg-primary px-4 text-primary-foreground hover:bg-primary/90"
+          >
+            <CalendarRange className="h-4 w-4" aria-hidden="true" />
+            Plan my week
+          </Button>
+        </div>
       </header>
 
+      {/* Non-blocking connected invitation for fresh/empty workspaces */}
+      {showSetupInvitation && (
+        <section
+          aria-label="First rhythm setup"
+          className="reveal-stagger flex flex-col justify-between gap-4 rounded-2xl border border-accent/30 bg-accent/8 p-5 sm:flex-row sm:items-center"
+        >
+          <div className="space-y-1">
+            <p className="inline-flex items-center gap-1.5 text-xs font-medium text-accent">
+              <Sparkles className="h-3.5 w-3.5" />
+              Ready to shape your first day
+            </p>
+            <h2 className="text-base font-semibold text-foreground">
+              Choose what matters most and let HabitOS place your first habits.
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Takes about 60 seconds. You can adjust every habit and weight afterward.
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button asChild size="sm" className="tactile-press gap-1.5 rounded-full bg-accent text-accent-foreground">
+              <Link to="/onboarding">
+                Start guided setup
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                markOnboardingSeen(user?.id);
+                setOnboardingDismissed(true);
+              }}
+              className="rounded-full text-xs text-muted-foreground"
+            >
+              Dismiss
+            </Button>
+          </div>
+        </section>
+      )}
+
+      {/* Honest Failure Banner */}
       {anyFailure && (
-        <div role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+        <div
+          role="alert"
+          className="rounded-2xl border border-amber-300 bg-amber-50/80 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+        >
           <p className="font-medium">Some dashboard data could not be loaded.</p>
           <ul className="mt-1 list-disc space-y-0.5 pl-5">
             {failures.schedule && (
@@ -315,33 +417,47 @@ export default function Dashboard() {
             {failures.series && <li>Trend data is unavailable; the last loaded range is still shown.</li>}
             {failures.upcoming && <li>Upcoming items are unavailable; the last loaded list is still shown.</li>}
           </ul>
-          <Button variant="outline" size="sm" className="mt-2" onClick={retry}>
+          <Button variant="outline" size="sm" className="mt-2 rounded-full" onClick={retry}>
             Retry
           </Button>
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <PlanHealthRail
-          summary={summary}
-          rangeDays={rangeDays}
-          onRangeChange={setRangeDays}
-        />
+      {/* Horizontal Plan Health Pulse */}
+      <PlanHealthRail
+        summary={summary}
+        rangeDays={rangeDays}
+        onRangeChange={setRangeDays}
+      />
 
-        <div className="min-w-0 space-y-6">
+      {/* Primary Two-Scale Workspace: Today's Flow + Week Timebox Grid */}
+      <div className="grid items-start gap-6 lg:grid-cols-[360px_1fr]">
+        <div className="lg:sticky lg:top-20">
+          <TodayFlowPanel
+            day={selectedDay}
+            onOpenBlock={setSelectedBlock}
+            onChanged={() => void fetchAll()}
+            onPlanWeek={() => setWeekPlanOpen(true)}
+            onOpenAssistant={() => setAssistantOpenNonce((n) => n + 1)}
+          />
+        </div>
+
+        <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               size="sm"
+              className="h-8 w-8 rounded-full p-0"
               aria-label="Previous week"
               onClick={() => goWeek(-1)}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-sm text-muted-foreground">{weekLabel}</span>
+            <span className="font-mono text-xs text-muted-foreground">{weekLabel}</span>
             <Button
               variant="outline"
               size="sm"
+              className="h-8 w-8 rounded-full p-0"
               aria-label="Next week"
               onClick={() => goWeek(1)}
             >
@@ -350,22 +466,13 @@ export default function Dashboard() {
             <Button
               variant="outline"
               size="sm"
+              className="h-8 rounded-full px-3 text-xs"
               onClick={() => {
                 setWeekStart(mondayOf(new Date()));
                 setSelectedDate(iso(new Date()));
               }}
             >
               Today
-            </Button>
-            <Button
-              size="sm"
-              className="ml-auto"
-              disabled={!canPlanWeek}
-              title={canPlanWeek ? undefined : "This week is entirely in the past."}
-              onClick={() => setWeekPlanOpen(true)}
-            >
-              <CalendarRange className="h-4 w-4" aria-hidden="true" />
-              Plan my week
             </Button>
           </div>
 
@@ -376,71 +483,79 @@ export default function Dashboard() {
             onSelectDate={setSelectedDate}
             onOpenBlock={setSelectedBlock}
           />
+        </div>
+      </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <LifeMap objectives={objectives} unavailable={failures.schedule} />
-            <InsightTiles series={series} days={rangeDays} failed={failures.series} />
-          </div>
+      {/* Lower Studio Band: Life Balance + Trends + Upcoming Horizon */}
+      <div className="workspace-band grid gap-6 lg:grid-cols-[1.05fr_1fr]">
+        <LifeMap objectives={objectives} unavailable={failures.schedule} />
 
-          <section aria-label="Upcoming" className="dashboard-card">
-            <h2 className="text-sm font-semibold">Upcoming</h2>
-            <div className="mt-3 space-y-4">
-              <div>
-                <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Overdue
-                </h3>
-                {upcomingSections.overdue.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    {failures.upcoming ? "Upcoming items could not be loaded." : "Nothing overdue."}
-                  </p>
-                ) : (
-                  <ul className="mt-1 space-y-1">
-                    {upcomingSections.overdue.map((d) => (
-                      <li key={d.itemId} className="text-sm">
-                        <span className="status-badge status-badge-destructive">Overdue</span>{" "}
-                        {d.title} · due {d.dueOn ?? d.date}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+        <div className="space-y-6">
+          <InsightTiles series={series} days={rangeDays} failed={failures.series} />
+
+          <section aria-label="Upcoming" className="workspace-surface p-5 sm:p-6">
+            <h2 className="text-sm font-semibold text-foreground">Upcoming</h2>
+            <div className="mt-4 grid gap-5 sm:grid-cols-2">
+              <div className="space-y-4">
+                <div>
+                  <h3 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                    Overdue
+                  </h3>
+                  {upcomingSections.overdue.length === 0 ? (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {failures.upcoming ? "Upcoming items could not be loaded." : "Nothing overdue."}
+                    </p>
+                  ) : (
+                    <ul className="mt-1.5 space-y-1.5">
+                      {upcomingSections.overdue.map((d) => (
+                        <li key={d.itemId} className="text-sm">
+                          <span className="status-badge status-badge-destructive">Overdue</span>{" "}
+                          {d.title} · due {d.dueOn ?? d.date}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div>
+                  <h3 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                    Due soon
+                  </h3>
+                  {upcomingSections.dueSoon.length === 0 ? (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {failures.upcoming
+                        ? "Upcoming items could not be loaded."
+                        : "Nothing due in the next 3 days."}
+                    </p>
+                  ) : (
+                    <ul className="mt-1.5 space-y-1.5">
+                      {upcomingSections.dueSoon.map((d) => (
+                        <li key={d.itemId} className="text-sm">
+                          {d.title} · due {d.dueOn ?? d.date}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
+
               <div>
-                <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Due soon
-                </h3>
-                {upcomingSections.dueSoon.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    {failures.upcoming
-                      ? "Upcoming items could not be loaded."
-                      : "Nothing due in the next 3 days."}
-                  </p>
-                ) : (
-                  <ul className="mt-1 space-y-1">
-                    {upcomingSections.dueSoon.map((d) => (
-                      <li key={d.itemId} className="text-sm">
-                        {d.title} · due {d.dueOn ?? d.date}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <div>
-                <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <h3 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
                   Next 14 days
                 </h3>
                 {upcoming.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {failures.upcoming
                       ? "Upcoming items could not be loaded."
                       : "No fixed commitments or deadlines in the next two weeks."}
                   </p>
                 ) : (
-                  <ul className="mt-1 space-y-1">
+                  <ul className="mt-1.5 space-y-1.5">
                     {upcoming
                       .filter((e) => e.date >= iso(new Date()))
                       .slice(0, 12)
                       .map((e) => (
-                        <li key={`${e.itemId}-${e.date}`} className="text-sm">
+                        <li key={`${e.itemId}-${e.date}`} className="text-sm text-foreground/90">
                           {e.kind === "deadline" ? (
                             <>
                               {e.title} · due {e.dueOn ?? e.date}
@@ -456,21 +571,22 @@ export default function Dashboard() {
                   </ul>
                 )}
               </div>
-              {upcomingSections.warnings.length > 0 && (
-                <div>
-                  <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                    Heads up
-                  </h3>
-                  <ul className="mt-1 space-y-1">
-                    {upcomingSections.warnings.map((w, i) => (
-                      <li key={i} className="text-sm text-amber-800 dark:text-amber-200">
-                        {w.title}: {w.warning}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
+
+            {upcomingSections.warnings.length > 0 && (
+              <div className="mt-5 border-t border-border/70 pt-4">
+                <h3 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                  Heads up
+                </h3>
+                <ul className="mt-1.5 space-y-1">
+                  {upcomingSections.warnings.map((w, i) => (
+                    <li key={i} className="text-sm text-amber-800 dark:text-amber-200">
+                      {w.title}: {w.warning}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
         </div>
       </div>
@@ -491,7 +607,10 @@ export default function Dashboard() {
         onApplied={() => void fetchAll()}
       />
 
-      <HelperOrb onChanged={() => void fetchAll()} />
+      <HelperOrb
+        onChanged={() => void fetchAll()}
+        openTriggerNonce={assistantOpenNonce}
+      />
     </div>
   );
 }

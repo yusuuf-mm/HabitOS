@@ -188,7 +188,7 @@ function SessionButton({
       aria-label={`${dayName(day.date)} ${session.startTime} to ${session.endTime}, ${session.title}, planned session${released ? ", released" : session.completed ? ", completed" : ""}`}
       onClick={() => onOpenBlock({ type: "session", day, session })}
       onKeyDown={(e) => onKeyDown(e, dayIndex, index, "session")}
-      className={`absolute overflow-hidden rounded px-1 py-0.5 text-left ${stateClass}`}
+      className={`tactile-press absolute overflow-hidden rounded-md px-1.5 py-0.5 text-left hover:z-20 hover:shadow-sm ${stateClass}`}
       style={{
         top: `${topPx(session.startTime)}px`,
         height: `${heightPx(session.startTime, session.endTime)}px`,
@@ -253,7 +253,7 @@ function CommitmentButton({
       aria-label={`${dayName(day.date)} ${commitment.startTime ?? ""} to ${commitment.endTime ?? ""}, ${commitment.title}, fixed commitment`}
       onClick={() => onOpenBlock({ type: "commitment", day, item: commitment })}
       onKeyDown={(e) => onKeyDown(e, dayIndex, index, "commitment")}
-      className="absolute overflow-hidden rounded border border-dashed border-zinc-400 commitment-hatch px-1 py-0.5 text-left text-zinc-700 dark:border-zinc-500 dark:text-zinc-200"
+      className="tactile-press absolute overflow-hidden rounded-md border border-dashed border-zinc-400 commitment-hatch px-1.5 py-0.5 text-left text-zinc-700 hover:z-20 dark:border-zinc-500 dark:text-zinc-200"
       style={{
         top: timed ? `${topPx(commitment.startTime ?? "00:00")}px` : `${48 + index * 26}px`,
         height: timed
@@ -422,56 +422,60 @@ export function WeekCalendar({
   };
 
   return (
-    <section aria-label="Week calendar" className="dashboard-card">
-      <p className="text-sm text-muted-foreground">{summaryLine}</p>
-      <div className="mt-3">
+    <section aria-label="Week calendar" className="workspace-surface p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-medium text-muted-foreground">{summaryLine}</p>
         <button
           type="button"
           aria-expanded={showLegend}
           onClick={() => setShowLegend((v) => !v)}
-          className="text-xs font-medium text-accent underline underline-offset-2"
+          className="text-xs font-medium text-accent underline underline-offset-2 hover:opacity-80"
         >
           {showLegend ? "Hide legend" : "What do the shapes mean?"}
         </button>
-        {showLegend && (
-          <div className="mt-3 space-y-3 text-xs text-muted-foreground">
-            {objectivesInWeek.length > 0 && (
-              <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                {objectivesInWeek.map((objective) => (
-                  <li key={objective.key} className="flex items-center gap-1.5">
-                    <ObjectiveShape
-                      shape={objective.shape}
-                      color={objective.swatch}
-                      stroke={objective.ink}
-                      size={14}
-                    />
-                    <span className="font-mono text-[9px] opacity-80">{objective.short}</span>
-                    <span>{objective.label}</span>
-                  </li>
-                ))}
+      </div>
+      <div className="grid-disclosure" data-open={showLegend ? "true" : "false"}>
+        <div>
+          {showLegend && (
+            <div className="mt-3 space-y-3 rounded-xl border border-border/70 bg-background/70 p-3.5 text-xs text-muted-foreground">
+              {objectivesInWeek.length > 0 && (
+                <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                  {objectivesInWeek.map((objective) => (
+                    <li key={objective.key} className="flex items-center gap-1.5">
+                      <ObjectiveShape
+                        shape={objective.shape}
+                        color={objective.swatch}
+                        stroke={objective.ink}
+                        size={14}
+                      />
+                      <span className="font-mono text-[9px] opacity-80">{objective.short}</span>
+                      <span>{objective.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <ul className="space-y-1">
+                <li className="flex items-center gap-2">
+                  <span className="inline-block h-3 w-6 rounded border border-dashed border-zinc-400 commitment-hatch align-middle" />
+                  Dashed, hatched block with lock — a fixed commitment that stays put.
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="inline-block h-3 w-6 rounded border border-dashed border-zinc-400 bg-zinc-100/70 align-middle opacity-60 dark:bg-zinc-800/40" />
+                  Faded, hatched block — a session you released before it started.
+                </li>
+                <li className="flex items-center gap-2">
+                  <Flag className="h-3.5 w-3.5" />
+                  Flag at the top — a deadline due that day.
+                </li>
               </ul>
-            )}
-            <ul className="space-y-1">
-              <li className="flex items-center gap-2">
-                <span className="inline-block h-3 w-6 rounded border border-dashed border-zinc-400 commitment-hatch align-middle" />
-                Dashed, hatched block with lock — a fixed commitment that stays put.
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="inline-block h-3 w-6 rounded border border-dashed border-zinc-400 bg-zinc-100/70 align-middle opacity-60 dark:bg-zinc-800/40" />
-                Faded, hatched block — a session you released before it started.
-              </li>
-              <li className="flex items-center gap-2">
-                <Flag className="h-3.5 w-3.5" />
-                Flag at the top — a deadline due that day.
-              </li>
-            </ul>
-            <p>Colours are fixed per objective and always paired with a shape and code.</p>
-          </div>
-        )}
+              <p>Colours are fixed per objective and always paired with a shape and code.</p>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Day strip — kept on every viewport, including 390px. */}
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+      <div className="mt-4 grid grid-flow-col auto-cols-[minmax(3.5rem,1fr)] gap-1.5 overflow-x-auto pb-1">
         {days.map((day) => {
           const isToday = day.date === todayStr;
           const isSelected = day.date === selectedDate;
@@ -484,26 +488,25 @@ export function WeekCalendar({
               aria-pressed={isSelected}
               onClick={() => {
                 onSelectDate(day.date);
-                onOpenBlock({ type: "day", day });
               }}
               className={
-                isToday
-                  ? "min-w-[3.25rem] shrink-0 rounded-full border-2 border-accent px-1 py-1.5 text-center text-xs font-semibold"
-                  : isSelected
-                  ? "min-w-[3.25rem] shrink-0 rounded-full bg-accent/10 px-1 py-1.5 text-center text-xs font-semibold"
-                  : "min-w-[3.25rem] shrink-0 rounded-full px-1 py-1.5 text-center text-xs font-medium text-muted-foreground hover:bg-muted"
+                isSelected
+                  ? "tactile-press min-w-[3.5rem] rounded-xl border border-accent bg-accent/10 px-1.5 py-2 text-center text-xs font-semibold text-foreground shadow-sm"
+                  : isToday
+                    ? "tactile-press min-w-[3.5rem] rounded-xl border border-accent/50 bg-card px-1.5 py-2 text-center text-xs font-semibold text-foreground hover:bg-secondary/70"
+                    : "tactile-press min-w-[3.5rem] rounded-xl border border-transparent px-1.5 py-2 text-center text-xs font-medium text-muted-foreground hover:border-border/70 hover:bg-secondary/50 hover:text-foreground"
               }
             >
-              <span className="block">
+              <span className="block text-[11px] uppercase tracking-wide opacity-75">
                 {new Date(`${day.date}T00:00:00`).toLocaleDateString("en-US", {
                   weekday: "short",
                 })}
               </span>
-              <span className="block">
+              <span className="mt-0.5 block font-mono text-sm">
                 {new Date(`${day.date}T00:00:00`).getDate()}
               </span>
               {sourceLabel && (
-                <span className="block text-[8px] font-normal leading-tight text-muted-foreground">
+                <span className="mt-0.5 block truncate text-[8px] font-normal leading-tight text-muted-foreground">
                   {sourceLabel}
                 </span>
               )}
@@ -620,9 +623,16 @@ export function WeekCalendar({
                 day.commitments.length === 0 &&
                 day.deadlines.length === 0;
               const positions = timingsFor(day);
+              const isSelectedCol = day.date === selectedDate;
               return (
                 <div key={day.date} className="min-w-0">
-                  <div className="calendar-column relative rounded-lg border border-border/50 bg-muted/5">
+                  <div
+                    className={`calendar-column relative rounded-xl border transition-colors ${
+                      isSelectedCol
+                        ? "border-accent/45 bg-accent/[0.03]"
+                        : "border-border/55 bg-background/45"
+                    }`}
+                  >
                     {dayIndex === 0 && (
                       <div className="pointer-events-none absolute inset-0">
                         {AXIS_LABELS.map((h) => (
@@ -697,10 +707,13 @@ export function WeekCalendar({
                       nowMinutes >= AXIS_START &&
                       nowMinutes <= 1440 && (
                         <div
-                          className="pointer-events-none absolute left-0 right-0 z-10 h-px bg-accent"
+                          className="pointer-events-none absolute left-0 right-0 z-10 flex items-center"
                           style={{ top: `${nowTop}%` }}
                           aria-hidden="true"
-                        />
+                        >
+                          <span className="-ml-1 h-2 w-2 rounded-full bg-accent" />
+                          <span className="h-[1.5px] flex-1 bg-accent/85" />
+                        </div>
                       )}
                   </div>
                 </div>

@@ -414,7 +414,7 @@ export function DayDetailPanel({
       tabIndex={-1}
       role="dialog"
       aria-label={title || "Details"}
-      className="fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-2xl border border-border bg-card p-5 shadow-lg sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-4 sm:max-h-[calc(100vh-2rem)] sm:w-80 sm:rounded-xl"
+      className="reveal-stagger fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-2xl border border-border bg-card p-5 shadow-xl sm:inset-x-auto sm:bottom-auto sm:right-5 sm:top-20 sm:max-h-[calc(100vh-6rem)] sm:w-88 sm:max-w-[22rem] sm:rounded-2xl"
     >
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-base font-semibold">{title}</h2>

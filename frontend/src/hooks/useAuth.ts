@@ -80,7 +80,7 @@ export function useAuth() {
           expiresAt: Date.now() + 3600000, // 1 hour
         };
         storeLogin(response.user, authTokens);
-        navigate("/dashboard");
+        navigate("/onboarding");
         return { success: true };
       } catch (error: unknown) {
         setLoading(false);

@@ -107,9 +107,9 @@ export function PlanTools({ schedule, date, onChanged }: PlanToolsProps) {
   };
 
   return (
-    <div className="space-y-4 rounded-lg border border-border bg-muted/20 p-4">
+    <div className="workspace-surface space-y-4 p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={handleReplan} disabled={busy !== null} className="gap-2">
+        <Button onClick={handleReplan} disabled={busy !== null} className="tactile-press gap-2 rounded-full">
           <RefreshCw className={`h-4 w-4 ${busy === "replan" ? "animate-spin" : ""}`} />
           Re-plan the rest of my day
         </Button>
