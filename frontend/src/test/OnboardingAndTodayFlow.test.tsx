@@ -6,7 +6,6 @@ import { TodayFlowPanel } from "@/components/TodayFlowPanel";
 import { WeekCalendar } from "@/components/WeekCalendar";
 import { HelperOrb } from "@/components/HelperOrb";
 import { useTheme } from "@/hooks/useTheme";
-import { resolveHabitColor } from "@/lib/habitColors";
 import { localISODate } from "@/lib/localDate";
 import type { WeekDayData } from "@/types/dashboard";
 
@@ -322,11 +321,6 @@ describe("Calendar views, habit colors, assistant to-dos, and dark mode (MOCKED)
       deadlines: [],
     },
   ];
-
-  it("assigns distinct deterministic colors per habit even under the same objective", () => {
-    expect(resolveHabitColor("Morning Walk").index).not.toBe(resolveHabitColor("Deep Craft").index);
-    expect(resolveHabitColor("Morning Walk")).toEqual(resolveHabitColor("  morning walk "));
-  });
 
   it("switches between Weekly, Daily, and Monthly calendar views and toggles height", async () => {
     itemsGetRange.mockResolvedValue([]);

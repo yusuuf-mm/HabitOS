@@ -12,7 +12,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { ObjectiveShape } from "@/components/ObjectiveShape";
 import { resolveObjective } from "@/lib/objectivePalette";
-import { resolveHabitColor } from "@/lib/habitColors";
 import { localISODate } from "@/lib/localDate";
 import { declineSentence, declineSummary, relaxationSentence } from "@/lib/declines";
 import { summariseChanges, type PlanSession } from "@/lib/planDiff";
@@ -398,7 +397,6 @@ export function TodayFlowPanel({
 
             const s = entry.session;
             const style = resolveObjective(s.objectiveName);
-            const habitColor = resolveHabitColor(s.behaviorName || s.title);
             const released = Boolean(s.releasedAt);
             const busy = busySessionId === s.id;
 
@@ -407,15 +405,16 @@ export function TodayFlowPanel({
                 key={`s-${s.id}`}
                 style={{
                   "--stagger": idx,
-                  borderLeftColor: released ? undefined : habitColor.bar,
+                  borderLeftColor: released ? undefined : style.swatch,
+                  backgroundColor: released || s.completed ? undefined : style.tint,
                 } as React.CSSProperties}
                 className={cn(
                   "reveal-stagger group flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-colors",
                   released
                     ? "border-dashed border-zinc-400/70 commitment-hatch opacity-65"
                     : s.completed
-                      ? "border-border border-l-[3.5px] bg-secondary/55"
-                      : "border-border border-l-[3.5px] bg-background/70 hover:bg-secondary/40",
+                      ? "border-border border-l-[3px] bg-secondary/55"
+                      : "border-border border-l-[3px] bg-background/70 hover:bg-secondary/40",
                 )}
               >
                 <button
