@@ -494,7 +494,24 @@ export default function Dashboard() {
             days={days}
             selectedDate={selectedDate}
             onSelectDate={setSelectedDate}
+            onNavigateDate={(date) => {
+              const target = new Date(`${date}T00:00:00`);
+              setWeekStart(mondayOf(target));
+              setSelectedDate(date);
+            }}
             onOpenBlock={setSelectedBlock}
+            onToggleComplete={async (session) => {
+              try {
+                if (session.completed) {
+                  await apiClient.schedule.markBehaviorIncomplete(session.id);
+                } else {
+                  await apiClient.schedule.markBehaviorComplete(session.id);
+                }
+                void fetchAll();
+              } catch {
+                // Keep UI steady if session update fails
+              }
+            }}
           />
         </div>
       </div>
