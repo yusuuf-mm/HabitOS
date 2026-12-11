@@ -253,7 +253,7 @@ export function AppLayout() {
         <div
           key={location.pathname}
           className={cn(
-            "motion-route-enter",
+            "motion-route-enter pb-24",
             location.pathname === "/dashboard" ? "page-content-wide" : "page-content",
           )}
         >

@@ -723,7 +723,7 @@ export function OnboardingStudio({ userId, userName }: OnboardingStudioProps) {
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <span
-                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium"
                           style={{ backgroundColor: style.tint, color: style.ink }}
                         >
                           <ObjectiveShape shape={style.shape} color="currentColor" size={10} />
@@ -747,7 +747,7 @@ export function OnboardingStudio({ userId, userName }: OnboardingStudioProps) {
                       </p>
                     </div>
 
-                    <div className="mt-4 flex items-center gap-3 border-t border-border/60 pt-2.5 font-mono text-[11px] text-muted-foreground">
+                    <div className="mt-4 flex items-center gap-3 border-t border-border/60 pt-2.5 font-mono text-xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         {habit.durationMin === habit.durationMax

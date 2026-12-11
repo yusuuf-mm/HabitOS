@@ -13,7 +13,6 @@ import {
   resolveObjective,
   type ObjectiveStyle,
 } from "@/lib/objectivePalette";
-import { resolveHabitColor } from "@/lib/habitColors";
 import { ObjectiveShape } from "@/components/ObjectiveShape";
 import { apiClient } from "@/services/apiClient";
 import { cn } from "@/lib/utils";
@@ -36,7 +35,11 @@ const AXIS_MINUTES = 1140; // 05:00 - 24:00
 const HOUR_PX = 72;
 const QUARTER_PX = HOUR_PX / 4; // 18px per 15-minute block
 const HOUR_MARKS = Array.from({ length: 19 }, (_, idx) => 5 + idx); // 05 .. 23
-const DEFAULT_SCROLL_TOP = ((7 * 60 - AXIS_START) / 15) * QUARTER_PX - 12;
+function currentTimeScrollTop(): number {
+  const now = new Date();
+  const mins = Math.min(Math.max(now.getHours() * 60 + now.getMinutes(), AXIS_START), 23 * 60);
+  return Math.max(0, ((mins - AXIS_START) / 15) * QUARTER_PX - HOUR_PX);
+}
 
 function toMinutes(time: string): number {
   const [h, m] = time.split(":").map(Number);
@@ -185,12 +188,11 @@ function SessionButton({
   onKeyDown: (e: React.KeyboardEvent, dayIndex: number, blockIndex: number, kind: "session") => void;
 }) {
   const released = Boolean(session.releasedAt);
-  const habitColor = resolveHabitColor(session.behaviorName || session.title);
   const stateClass = released
     ? "border-dashed border-zinc-400 commitment-hatch opacity-60 dark:border-zinc-500"
     : session.completed
-      ? "border border-l-[3.5px] opacity-90"
-      : "border border-l-[3.5px]";
+      ? "border border-l-[3px] opacity-90"
+      : "border border-l-[3px]";
   const describedBy = `objective-session-${dayIndex}-${session.id}`;
   const shortBlock = nowrap && toMinutes(session.endTime) - toMinutes(session.startTime) <= 20;
 
@@ -212,10 +214,10 @@ function SessionButton({
       style={{
         top: `${topPx(session.startTime)}px`,
         height: `${heightPx(session.startTime, session.endTime)}px`,
-        backgroundColor: released ? undefined : habitColor.tint,
-        color: released ? undefined : habitColor.ink,
-        borderColor: released ? undefined : habitColor.border,
-        borderLeftColor: released ? undefined : habitColor.bar,
+        backgroundColor: released ? undefined : objective.tint,
+        color: released ? undefined : objective.ink,
+        borderColor: released ? undefined : "var(--hairline)",
+        borderLeftColor: released ? undefined : objective.swatch,
         left: position
           ? `calc(${position.column * (100 / position.columns)}% + 2px)`
           : "2px",
@@ -225,7 +227,7 @@ function SessionButton({
       }}
     >
       <ObjectiveCaption objective={objective} id={describedBy} />
-      <span className="flex items-start gap-1 text-[10.5px] font-semibold leading-tight">
+      <span className="flex items-start gap-1 text-xs font-semibold leading-tight">
         {session.completed ? (
           <Check className="mt-[1px] h-3 w-3 shrink-0" aria-hidden="true" />
         ) : (
@@ -242,7 +244,7 @@ function SessionButton({
         </span>
       </span>
       {!shortBlock && (
-        <span className="mt-0.5 flex items-center gap-1 text-[9.5px] leading-tight opacity-85">
+        <span className="mt-0.5 flex items-center gap-1 text-xs leading-tight opacity-85">
           <span aria-hidden="true" className="font-mono font-semibold">
             {objective.short}
           </span>
@@ -295,12 +297,12 @@ function CommitmentButton({
           : "calc(100% - 4px)",
       }}
     >
-      <span className="flex items-start gap-1 text-[10.5px] font-semibold leading-tight">
+      <span className="flex items-start gap-1 text-xs font-semibold leading-tight">
         <Lock className="mt-[1px] h-3 w-3 shrink-0 text-muted-foreground" />
         <span className="line-clamp-2">{commitment.title}</span>
       </span>
       {timed && (
-        <span className="block font-mono text-[9.5px] leading-tight text-muted-foreground">
+        <span className="block font-mono text-xs leading-tight text-muted-foreground">
           Fixed {commitment.startTime}–{commitment.endTime}
         </span>
       )}
@@ -366,7 +368,7 @@ export function WeekCalendar({
   useEffect(() => {
     if (compact || viewMode === "monthly" || didAutoScroll.current) return;
     if (scrollRef.current) {
-      scrollRef.current.scrollTop = DEFAULT_SCROLL_TOP;
+      scrollRef.current.scrollTop = currentTimeScrollTop();
       didAutoScroll.current = true;
     }
   }, [compact, viewMode]);
@@ -541,7 +543,9 @@ export function WeekCalendar({
     else onSelectDate(date);
   };
 
-  const scrollHeightClass = expanded ? "max-h-[680px]" : "max-h-[440px]";
+  const scrollHeightClass = expanded
+    ? "h-[min(680px,calc(100dvh-220px))]"
+    : "h-[min(520px,calc(100dvh-260px))]";
 
   return (
     <section aria-label="Week calendar" className="workspace-surface p-4 sm:p-5">
@@ -621,7 +625,7 @@ export function WeekCalendar({
                         stroke={objective.ink}
                         size={14}
                       />
-                      <span className="font-mono text-[9px] opacity-80">{objective.short}</span>
+                      <span className="font-mono text-xs opacity-80">{objective.short}</span>
                       <span>{objective.label}</span>
                     </li>
                   ))}
@@ -654,7 +658,7 @@ export function WeekCalendar({
       {viewMode !== "monthly" && (
         <div className="mt-4 flex items-stretch gap-2">
           {!compact && viewMode === "weekly" && (
-            <div className="hidden w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary/50 font-mono text-[10px] uppercase tracking-wider text-muted-foreground sm:flex">
+            <div className="hidden w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary/50 font-sans text-xs uppercase tracking-wider text-muted-foreground sm:flex">
               Time
             </div>
           )}
@@ -679,7 +683,7 @@ export function WeekCalendar({
                         : "border-border/80 bg-background/60 font-medium text-muted-foreground hover:border-border hover:bg-secondary/60 hover:text-foreground",
                   )}
                 >
-                  <span className="block text-[10.5px] uppercase tracking-wide opacity-80">
+                  <span className="block text-xs uppercase tracking-wide opacity-80">
                     {new Date(`${day.date}T00:00:00`).toLocaleDateString("en-US", {
                       weekday: "short",
                     })}
@@ -688,7 +692,7 @@ export function WeekCalendar({
                     {new Date(`${day.date}T00:00:00`).getDate()}
                   </span>
                   {sourceLabel && (
-                    <span className="mt-0.5 block truncate text-[8.5px] font-normal leading-tight text-muted-foreground">
+                    <span className="mt-0.5 block truncate text-xs font-normal leading-tight text-muted-foreground">
                       {sourceLabel}
                     </span>
                   )}
@@ -738,7 +742,7 @@ export function WeekCalendar({
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((wd) => (
               <div
                 key={wd}
-                className="bg-secondary/75 px-2 py-1.5 text-center font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground"
+                className="bg-secondary/75 px-2 py-1.5 text-center font-sans text-xs font-medium uppercase tracking-wider text-muted-foreground"
               >
                 {wd}
               </div>
@@ -776,7 +780,7 @@ export function WeekCalendar({
                   <div className="flex items-center justify-between gap-1">
                     <span
                       className={cn(
-                        "inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full px-1 font-mono text-[11px]",
+                        "inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full px-1 font-mono text-xs",
                         isTodayCell
                           ? "bg-accent font-semibold text-accent-foreground"
                           : "font-medium",
@@ -791,15 +795,15 @@ export function WeekCalendar({
 
                   <div className="space-y-0.5">
                     {weekDay?.sessions.slice(0, 2).map((s) => {
-                      const hc = resolveHabitColor(s.behaviorName || s.title);
+                      const objective = sessionObjective(s);
                       return (
                         <div
                           key={s.id}
-                          className="truncate rounded px-1 py-0.5 text-[9.5px] font-medium"
+                          className="truncate rounded px-1 py-0.5 text-xs font-medium"
                           style={{
-                            backgroundColor: hc.tint,
-                            color: hc.ink,
-                            borderLeft: `2px solid ${hc.bar}`,
+                            backgroundColor: objective.tint,
+                            color: objective.ink,
+                            borderLeft: `3px solid ${objective.swatch}`,
                           }}
                         >
                           {s.title}
@@ -810,13 +814,13 @@ export function WeekCalendar({
                       itemsForCell.slice(0, 2).map((entry) => (
                         <div
                           key={entry.itemId}
-                          className="truncate rounded border border-dashed border-border bg-secondary/70 px-1 py-0.5 text-[9.5px] text-foreground"
+                          className="truncate rounded border border-dashed border-border bg-secondary/70 px-1 py-0.5 text-xs text-foreground"
                         >
                           {entry.title}
                         </div>
                       ))}
                     {(sessionCount > 2 || itemsForCell.length > 2) && (
-                      <span className="block font-mono text-[9px] text-muted-foreground">
+                      <span className="block font-mono text-xs text-muted-foreground">
                         +more
                       </span>
                     )}
@@ -825,7 +829,7 @@ export function WeekCalendar({
               );
             })}
           </div>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Click any date to inspect its timeline in Daily view.
           </p>
         </div>
@@ -852,7 +856,7 @@ export function WeekCalendar({
                   }}
                   disabled={days.findIndex((d) => d.date === selectedDay.date) <= 0}
                   aria-label="Previous day"
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-card hover:text-foreground disabled:opacity-40"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card hover:text-foreground disabled:opacity-40"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
@@ -866,7 +870,7 @@ export function WeekCalendar({
                     days.findIndex((d) => d.date === selectedDay.date) >= days.length - 1
                   }
                   aria-label="Next day"
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-card hover:text-foreground disabled:opacity-40"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card hover:text-foreground disabled:opacity-40"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>
@@ -905,16 +909,16 @@ export function WeekCalendar({
               <div
                 ref={scrollRef}
                 className={cn(
-                  "calendar-scroll flex overflow-y-auto overscroll-contain rounded-xl border border-border bg-secondary/20",
+                  "calendar-scroll flex overflow-y-auto overscroll-contain rounded-xl border border-hairline bg-card [scrollbar-gutter:stable]",
                   scrollHeightClass,
                 )}
               >
-                <div className="w-12 shrink-0 border-r border-border bg-card/85">
+                <div className="w-12 shrink-0 border-r border-hairline bg-card/85">
                   <div className="relative" style={{ height: `${19 * HOUR_PX}px` }}>
                     {HOUR_MARKS.map((h) => (
                       <span
                         key={h}
-                        className="absolute right-2 -translate-y-2 font-mono text-[10px] text-muted-foreground"
+                        className="absolute right-2 -translate-y-2 font-mono text-xs text-muted-foreground"
                         style={{ top: `${(h - 5) * HOUR_PX + 8}px` }}
                       >
                         {`${h.toString().padStart(2, "0")}:00`}
@@ -922,7 +926,7 @@ export function WeekCalendar({
                     ))}
                   </div>
                 </div>
-                <div className="calendar-column relative flex-1 bg-card/45">
+                <div className="calendar-column relative flex-1 bg-transparent">
                   {(() => {
                     const dayIndex = Math.max(
                       days.findIndex((d) => d.date === selectedDay.date),
@@ -1020,10 +1024,9 @@ export function WeekCalendar({
                 }
                 const s = entry.session;
                 const objective = sessionObjective(s);
-                const habitColor = resolveHabitColor(s.behaviorName || s.title);
                 const stateClass = s.releasedAt
                   ? "border-dashed border-zinc-400 commitment-hatch opacity-60"
-                  : "border border-l-[3.5px]";
+                  : "border border-l-[3px]";
                 return (
                   <li key={`session-${s.id}`} className="flex items-center gap-2">
                     <button
@@ -1036,10 +1039,10 @@ export function WeekCalendar({
                       }
                       className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${stateClass}`}
                       style={{
-                        backgroundColor: s.releasedAt ? undefined : habitColor.tint,
-                        color: s.releasedAt ? undefined : habitColor.ink,
-                        borderColor: s.releasedAt ? undefined : habitColor.border,
-                        borderLeftColor: s.releasedAt ? undefined : habitColor.bar,
+                        backgroundColor: s.releasedAt ? undefined : objective.tint,
+                        color: s.releasedAt ? undefined : objective.ink,
+                        borderColor: s.releasedAt ? undefined : "var(--hairline)",
+                        borderLeftColor: s.releasedAt ? undefined : objective.swatch,
                       }}
                     >
                       <ObjectiveCaption
@@ -1052,7 +1055,7 @@ export function WeekCalendar({
                         stroke={objective.ink}
                         size={14}
                       />
-                      <span aria-hidden="true" className="font-mono text-[10px] opacity-80">
+                      <span aria-hidden="true" className="font-mono text-xs opacity-80">
                         {objective.short}
                       </span>
                       <span className="truncate font-medium">{s.title}</span>
@@ -1087,17 +1090,17 @@ export function WeekCalendar({
           <div
             ref={scrollRef}
             className={cn(
-              "calendar-scroll flex overflow-y-auto overscroll-contain rounded-xl border border-border bg-secondary/20",
+              "calendar-scroll flex overflow-y-auto overscroll-contain rounded-xl border border-hairline bg-card [scrollbar-gutter:stable]",
               scrollHeightClass,
             )}
           >
             {/* Dedicated left time axis */}
-            <div className="w-12 shrink-0 border-r border-border bg-card/90">
+            <div className="w-12 shrink-0 border-r border-hairline bg-card/90">
               <div className="relative" style={{ height: `${19 * HOUR_PX}px` }}>
                 {HOUR_MARKS.map((h) => (
                   <span
                     key={h}
-                    className="absolute right-2 -translate-y-2 font-mono text-[10px] text-muted-foreground"
+                    className="absolute right-2 -translate-y-2 font-mono text-xs text-muted-foreground"
                     style={{ top: `${(h - 5) * HOUR_PX + 8}px` }}
                   >
                     {`${h.toString().padStart(2, "0")}:00`}
@@ -1106,7 +1109,14 @@ export function WeekCalendar({
               </div>
             </div>
 
-            <div className="grid min-w-0 flex-1 grid-cols-7 divide-x divide-border">
+            <div
+              className="grid min-w-0 flex-1 divide-x divide-hairline"
+              style={{
+                gridTemplateColumns: days
+                  .map((d) => (d.date < todayStr ? "0.62fr" : "1fr"))
+                  .join(" "),
+              }}
+            >
               {days.map((day, dayIndex) => {
                 const isEmpty =
                   !day.unavailable &&
@@ -1120,16 +1130,16 @@ export function WeekCalendar({
                     <div
                       className={cn(
                         "calendar-column relative transition-colors",
-                        isSelectedCol ? "bg-accent/[0.05]" : "bg-card/45",
+                        isSelectedCol ? "bg-accent/[0.05]" : "bg-transparent",
                       )}
                     >
                       {day.unavailable && (
-                        <p className="absolute left-1 right-1 top-2 text-center text-[10px] text-amber-700 dark:text-amber-300">
+                        <p className="absolute left-1 right-1 top-2 text-center text-xs text-amber-700 dark:text-amber-300">
                           Unavailable
                         </p>
                       )}
                       {isEmpty && (
-                        <p className="absolute left-1 right-1 top-2 text-center text-[10px] text-muted-foreground">
+                        <p className="absolute left-1 right-1 top-2 text-center text-xs text-muted-foreground">
                           Nothing planned
                         </p>
                       )}
@@ -1143,7 +1153,7 @@ export function WeekCalendar({
                           aria-label={`${fullDate(day.date)}, deadline ${dl.title}`}
                           onClick={() => onOpenBlock({ type: "deadline", day, item: dl })}
                           onKeyDown={(e) => handleBlockKeyDown(e, dayIndex, i, "deadline")}
-                          className="motion-item absolute left-1 z-10 flex items-center gap-1 rounded border border-warning/35 bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                          className="motion-item absolute left-1 z-10 flex items-center gap-1 rounded border border-warning/35 bg-warning/15 px-1.5 py-0.5 text-xs font-medium text-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                           style={{ top: `${i * 20 + 2}px` }}
                         >
                           <Flag className="h-3 w-3 shrink-0" />

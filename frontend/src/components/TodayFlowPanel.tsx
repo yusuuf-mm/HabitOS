@@ -12,7 +12,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { ObjectiveShape } from "@/components/ObjectiveShape";
 import { resolveObjective } from "@/lib/objectivePalette";
-import { resolveHabitColor } from "@/lib/habitColors";
 import { localISODate } from "@/lib/localDate";
 import { declineSentence, declineSummary, relaxationSentence } from "@/lib/declines";
 import { summariseChanges, type PlanSession } from "@/lib/planDiff";
@@ -259,7 +258,7 @@ export function TodayFlowPanel({
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          <p className="font-sans text-xs uppercase tracking-widest text-muted-foreground">
             {isToday ? "Living today" : "Selected day"}
           </p>
           <h2 className="mt-0.5 text-lg font-semibold tracking-tight text-foreground">
@@ -297,7 +296,7 @@ export function TodayFlowPanel({
       {spotlightSession && (
         <div className="rounded-xl border border-accent/25 bg-accent/8 px-3.5 py-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-accent">
+            <span className="inline-flex items-center gap-1.5 font-sans text-xs font-medium uppercase tracking-wider text-accent">
               <Sparkles className="h-3 w-3" />
               {toMinutes(spotlightSession.startTime) <= nowMinutes ? "In window now" : "Up next"}
             </span>
@@ -335,7 +334,7 @@ export function TodayFlowPanel({
             >
               <Flag className="h-3.5 w-3.5 shrink-0 text-warning" />
               <span className="truncate">{dl.title}</span>
-              <span className="ml-auto shrink-0 font-mono text-[11px] text-muted-foreground">
+              <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground">
                 Due
               </span>
             </button>
@@ -387,7 +386,7 @@ export function TodayFlowPanel({
                     <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-foreground">{c.title}</p>
-                      <p className="font-mono text-[11px] text-muted-foreground">
+                      <p className="font-mono text-xs text-muted-foreground">
                         {c.startTime && c.endTime ? `${c.startTime}–${c.endTime}` : "Fixed"} · Fixed
                       </p>
                     </div>
@@ -398,7 +397,6 @@ export function TodayFlowPanel({
 
             const s = entry.session;
             const style = resolveObjective(s.objectiveName);
-            const habitColor = resolveHabitColor(s.behaviorName || s.title);
             const released = Boolean(s.releasedAt);
             const busy = busySessionId === s.id;
 
@@ -407,15 +405,16 @@ export function TodayFlowPanel({
                 key={`s-${s.id}`}
                 style={{
                   "--stagger": idx,
-                  borderLeftColor: released ? undefined : habitColor.bar,
+                  borderLeftColor: released ? undefined : style.swatch,
+                  backgroundColor: released || s.completed ? undefined : style.tint,
                 } as React.CSSProperties}
                 className={cn(
                   "reveal-stagger group flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-colors",
                   released
                     ? "border-dashed border-zinc-400/70 commitment-hatch opacity-65"
                     : s.completed
-                      ? "border-border border-l-[3.5px] bg-secondary/55"
-                      : "border-border border-l-[3.5px] bg-background/70 hover:bg-secondary/40",
+                      ? "border-border border-l-[3px] bg-secondary/55"
+                      : "border-border border-l-[3px] bg-background/70 hover:bg-secondary/40",
                 )}
               >
                 <button
@@ -430,7 +429,7 @@ export function TodayFlowPanel({
                         : `Complete ${s.title}`
                   }
                   className={cn(
-                    "tactile-press flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "tactile-press flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     released
                       ? "cursor-not-allowed border-zinc-400/60"
                       : s.completed
@@ -474,7 +473,7 @@ export function TodayFlowPanel({
                       {s.title}
                     </span>
                   </div>
-                  <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 font-mono text-xs text-muted-foreground">
                     {s.startTime}–{s.endTime} · {s.duration}m
                     {released ? " · Released" : ""}
                   </p>

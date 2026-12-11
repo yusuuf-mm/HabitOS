@@ -333,11 +333,11 @@ export default function Dashboard() {
     summary?.stats.totalBehaviors === 0 && !onboardingDismissed;
 
   return (
-    <div className="space-y-7 font-sans">
+    <div className="space-y-5 font-sans">
       {/* Editorial Workspace Header */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+          <p className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
             {new Date().toLocaleDateString("en-US", {
               weekday: "long",
               month: "long",
@@ -345,7 +345,7 @@ export default function Dashboard() {
             })}
             {helperText ? ` · ${helperText}` : ""}
           </p>
-          <h1 className="font-display mt-1 text-4xl text-foreground sm:text-5xl">
+          <h1 className="font-display mt-1 text-4xl text-foreground">
             {firstName ? `${timeGreeting()}, ${firstName}.` : "Your week, at a glance"}
           </h1>
         </div>
@@ -460,7 +460,7 @@ export default function Dashboard() {
             <Button
               variant="outline"
               size="sm"
-              className="h-8 w-8 rounded-full p-0"
+              className="h-11 w-11 rounded-full p-0"
               aria-label="Previous week"
               onClick={() => goWeek(-1)}
             >
@@ -470,7 +470,7 @@ export default function Dashboard() {
             <Button
               variant="outline"
               size="sm"
-              className="h-8 w-8 rounded-full p-0"
+              className="h-11 w-11 rounded-full p-0"
               aria-label="Next week"
               onClick={() => goWeek(1)}
             >
@@ -528,7 +528,7 @@ export default function Dashboard() {
             <div className="mt-4 grid gap-5 sm:grid-cols-2">
               <div className="space-y-4">
                 <div>
-                  <h3 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                  <h3 className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
                     Overdue
                   </h3>
                   {upcomingSections.overdue.length === 0 ? (
@@ -548,7 +548,7 @@ export default function Dashboard() {
                 </div>
 
                 <div>
-                  <h3 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                  <h3 className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
                     Due soon
                   </h3>
                   {upcomingSections.dueSoon.length === 0 ? (
@@ -570,7 +570,7 @@ export default function Dashboard() {
               </div>
 
               <div>
-                <h3 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                <h3 className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
                   Next 14 days
                 </h3>
                 {upcoming.length === 0 ? (
@@ -605,7 +605,7 @@ export default function Dashboard() {
 
             {upcomingSections.warnings.length > 0 && (
               <div className="mt-5 border-t border-border/70 pt-4">
-                <h3 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                <h3 className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
                   Heads up
                 </h3>
                 <ul className="mt-1.5 space-y-1">

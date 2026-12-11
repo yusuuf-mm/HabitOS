@@ -1,0 +1,197 @@
+/*
+ * HabitOS proposed design tokens — PROPOSAL ONLY (do not import yet).
+ *
+ * Direction: calm, clear, quiet. One accent (green). Borders only where
+ * needed. Red only for errors. Light values start from the brief
+ * (page #F7F5F0, card #FFFFFF, text #1F1D1A, muted #6B665E,
+ * border ~8% black, hairline ~5% black) and were adjusted only where
+ * measured contrast required it (see docs/design/AUDIT.md):
+ * - --border-strong (#8A857C light / #5B6B84 dark): functional borders
+ *   must reach 3:1; the 8%/5% hairlines are decorative only (1.1–1.2:1).
+ * - wellness/creativity bars darkened (#C98A00 / #B8A600 light) so the
+ *   left accent bar is visible against white.
+ * All other starting values passed AA as-is (light text 15.4:1 on page,
+ * muted 5.23:1 on page, accent 5.16:1 on card).
+ */
+
+:root {
+  /* Surfaces */
+  --page: #f7f5f0;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --surface-hover: #f3f1ec;
+
+  /* Text */
+  --text: #1f1d1a;
+  --text-muted: #6b665e;
+  --text-faint: #8a857c; /* labels ≥11px only; never body copy */
+
+  /* Borders: hairlines are decoration; strong is for functional edges */
+  --border: #ebebeb; /* ~8% black on card — decorative only */
+  --hairline: #f2f2f2; /* ~5% black on card — decorative only */
+  --border-strong: #8a857c; /* 3.67:1 on card — inputs, focus-adjacent edges */
+
+  /* One accent */
+  --accent: #1c7d44;
+  --accent-foreground: #ffffff;
+  --accent-tint: color-mix(in srgb, var(--accent) 8%, var(--card));
+  --ring: #1c7d44;
+
+  /* Semantics (red reserved for danger) */
+  --success: #1c7d44;
+  --success-foreground: #ffffff;
+  --warning: #8a5a00;
+  --warning-foreground: #ffffff;
+  --warning-tint: #fbf1de;
+  --danger: #b3261e;
+  --danger-foreground: #ffffff;
+  --danger-tint: #fdecea;
+  --info: #175e82;
+  --info-foreground: #ffffff;
+
+  /* Objectives: soft tint + left bar (bar) + ink text on tint.
+     Tints derive from the bar colour; inks measure ≥5.9:1 on their tint. */
+  --objective-health: #0072b2;
+  --objective-health-ink: #005a8f;
+  --objective-health-tint: color-mix(in srgb, var(--objective-health) 8%, var(--card));
+
+  --objective-productivity: #009e73;
+  --objective-productivity-ink: #006b4c;
+  --objective-productivity-tint: color-mix(in srgb, var(--objective-productivity) 8%, var(--card));
+
+  --objective-learning: #cc79a7;
+  --objective-learning-ink: #8e3e67;
+  --objective-learning-tint: color-mix(in srgb, var(--objective-learning) 8%, var(--card));
+
+  --objective-wellness: #c98a00;
+  --objective-wellness-ink: #7a5000;
+  --objective-wellness-tint: color-mix(in srgb, var(--objective-wellness) 8%, var(--card));
+
+  --objective-social: #d55e00;
+  --objective-social-ink: #9c4300;
+  --objective-social-tint: color-mix(in srgb, var(--objective-social) 8%, var(--card));
+
+  --objective-financial: #56b4e9;
+  --objective-financial-ink: #175e82;
+  --objective-financial-tint: color-mix(in srgb, var(--objective-financial) 8%, var(--card));
+
+  --objective-creativity: #b8a600;
+  --objective-creativity-ink: #6b5a00;
+  --objective-creativity-tint: color-mix(in srgb, var(--objective-creativity) 8%, var(--card));
+
+  --objective-mindfulness: #52525b;
+  --objective-mindfulness-ink: #27272a;
+  --objective-mindfulness-tint: color-mix(in srgb, var(--objective-mindfulness) 8%, var(--card));
+
+  /* Session blocks: white card, 3px left bar in objective colour, ink text.
+     No coloured outline; tint is the optional selected/hover wash only. */
+  --session-bar-width: 3px;
+
+  /* Type scale (px values in comments; 1rem = 16px) */
+  --text-2xs: 0.6875rem; /* 11px — minimum label size */
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-base: 1rem; /* 16px body */
+  --text-lg: 1.25rem; /* 20px */
+  --text-xl: 1.5rem; /* 24px */
+  --text-2xl: 2rem; /* 32px display */
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  /* Spacing scale (4pt grid) */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+  --space-12: 3rem; /* 48px */
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Shadows: resting cards stay flat; shadow is for floating layers only */
+  --shadow-1: 0 1px 2px rgb(31 29 26 / 0.05);
+  --shadow-2: 0 12px 32px rgb(31 29 26 / 0.14);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+}
+
+.dark {
+  --page: #0b0e14;
+  --card: #12161f;
+  --popover: #161b27;
+  --surface-hover: #1a2030;
+
+  --text: #edf1f6;
+  --text-muted: #99a2b1;
+  --text-faint: #7c8598;
+
+  --border: #2a313e; /* decorative hairline on dark (reference theme) */
+  --hairline: #1e2532;
+  --border-strong: #5b6b84; /* 3.34:1 on card */
+
+  --accent: #27be91;
+  --accent-foreground: #0b0e14;
+  --accent-tint: color-mix(in srgb, var(--accent) 14%, var(--card));
+  --ring: #27be91;
+
+  --success: #2bb673;
+  --success-foreground: #0b0e14;
+  --warning: #f5a623;
+  --warning-foreground: #0b0e14;
+  --warning-tint: #34230d;
+  --danger: #f26d5b;
+  --danger-foreground: #0b0e14;
+  --danger-tint: #361914;
+  --info: #7cc4ee;
+  --info-foreground: #0b0e14;
+
+  --objective-health: #38a3ff;
+  --objective-health-ink: #a3d6ff;
+  --objective-health-tint: color-mix(in srgb, var(--objective-health) 16%, var(--card));
+
+  --objective-productivity: #2dd4bf;
+  --objective-productivity-ink: #88f0e0;
+  --objective-productivity-tint: color-mix(in srgb, var(--objective-productivity) 16%, var(--card));
+
+  --objective-learning: #ed64a6;
+  --objective-learning-ink: #ffb4d7;
+  --objective-learning-tint: color-mix(in srgb, var(--objective-learning) 16%, var(--card));
+
+  --objective-wellness: #f5a623;
+  --objective-wellness-ink: #ffd58e;
+  --objective-wellness-tint: color-mix(in srgb, var(--objective-wellness) 16%, var(--card));
+
+  --objective-social: #f27457;
+  --objective-social-ink: #ffb8a8;
+  --objective-social-tint: color-mix(in srgb, var(--objective-social) 16%, var(--card));
+
+  --objective-financial: #22b8cf;
+  --objective-financial-ink: #92e8f2;
+  --objective-financial-tint: color-mix(in srgb, var(--objective-financial) 16%, var(--card));
+
+  --objective-creativity: #e8d44d;
+  --objective-creativity-ink: #f5eca0;
+  --objective-creativity-tint: color-mix(in srgb, var(--objective-creativity) 16%, var(--card));
+
+  --objective-mindfulness: #a1a1aa;
+  --objective-mindfulness-ink: #d4d4d8;
+  --objective-mindfulness-tint: color-mix(in srgb, var(--objective-mindfulness) 16%, var(--card));
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-2: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

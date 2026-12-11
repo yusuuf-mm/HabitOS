@@ -140,7 +140,7 @@ export function LifeMap({ objectives, unavailable = false }: LifeMapProps) {
                   x={labelX}
                   y={labelY}
                   textAnchor="middle"
-                  className="fill-foreground text-[10px] font-medium"
+                  className="fill-foreground text-xs font-medium"
                 >
                   {obj.name} {Math.round(obj.share * 100)}%
                 </text>
