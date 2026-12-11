@@ -311,7 +311,7 @@ export function HelperOrb({
                   <button
                     type="button"
                     onClick={() => setActiveTab("ask")}
-                    className="inline-flex items-center gap-1 rounded-full bg-accent/12 px-2.5 py-1 text-[11px] font-medium text-accent hover:bg-accent/20"
+                    className="inline-flex items-center gap-1 rounded-full bg-accent/12 px-2.5 py-1 text-xs font-medium text-accent hover:bg-accent/20"
                   >
                     <Plus className="h-3 w-3" />
                     Add
@@ -348,7 +348,7 @@ export function HelperOrb({
                             <p className="truncate text-sm font-medium text-foreground">
                               {item.title}
                             </p>
-                            <p className="font-mono text-[11px] text-muted-foreground">
+                            <p className="font-mono text-xs text-muted-foreground">
                               {isDeadline
                                 ? `Deadline · Due ${item.dueOn ?? item.date}`
                                 : `${item.date}${item.startTime ? ` · ${item.startTime}–${item.endTime}` : ""}`}

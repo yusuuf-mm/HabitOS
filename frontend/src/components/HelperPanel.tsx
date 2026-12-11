@@ -662,7 +662,7 @@ export function HelperPanel({
                         key={example}
                         type="button"
                         onClick={() => setTranscript(example)}
-                        className="rounded-full border border-border/80 bg-card px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
+                        className="rounded-full border border-border/80 bg-card px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
                       >
                         {example}
                       </button>

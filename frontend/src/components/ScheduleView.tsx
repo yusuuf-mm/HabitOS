@@ -105,7 +105,7 @@ function TimelineTrack({ blocks, fixed }: { blocks: MergedBlock[]; fixed?: Fixed
                 )}
               />
               {isMain && (
-                <span className="absolute -bottom-5 -translate-x-1/2 text-[9px] font-mono text-muted-foreground/50">
+                <span className="absolute -bottom-5 -translate-x-1/2 text-xs font-mono text-muted-foreground/50">
                   {i.toString().padStart(2, "0")}
                 </span>
               )}
@@ -136,7 +136,7 @@ function TimelineTrack({ blocks, fixed }: { blocks: MergedBlock[]; fixed?: Fixed
               {width > 4 && (
                 <span
                   className={cn(
-                    "text-[10px] font-medium truncate",
+                    "text-xs font-medium truncate",
                     block.isCompleted ? "text-success/80" : "text-accent/80",
                   )}
                 >
@@ -150,7 +150,7 @@ function TimelineTrack({ blocks, fixed }: { blocks: MergedBlock[]; fixed?: Fixed
 
       {fixedBlocks.length > 0 && (
         <div className="mt-6">
-          <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
             Fixed
           </p>
           <div className="relative h-12">
@@ -171,7 +171,7 @@ function TimelineTrack({ blocks, fixed }: { blocks: MergedBlock[]; fixed?: Fixed
                     </span>
                   )}
                   {width > 4 && (
-                    <span className="text-[10px] font-medium truncate text-foreground">
+                    <span className="text-xs font-medium truncate text-foreground">
                       {block.title} · {block.startTime}–{block.endTime}
                     </span>
                   )}
@@ -195,11 +195,11 @@ function TimelineTrack({ blocks, fixed }: { blocks: MergedBlock[]; fixed?: Fixed
 
       {/* Bottom axis labels */}
       <div className="flex justify-between mt-6 px-1">
-        <span className="text-[10px] font-mono text-muted-foreground/40">00:00</span>
-        <span className="text-[10px] font-mono text-muted-foreground/40">06:00</span>
-        <span className="text-[10px] font-mono text-muted-foreground/40">12:00</span>
-        <span className="text-[10px] font-mono text-muted-foreground/40">18:00</span>
-        <span className="text-[10px] font-mono text-muted-foreground/40">24:00</span>
+        <span className="text-xs font-mono text-muted-foreground/40">00:00</span>
+        <span className="text-xs font-mono text-muted-foreground/40">06:00</span>
+        <span className="text-xs font-mono text-muted-foreground/40">12:00</span>
+        <span className="text-xs font-mono text-muted-foreground/40">18:00</span>
+        <span className="text-xs font-mono text-muted-foreground/40">24:00</span>
       </div>
     </div>
   );
@@ -357,7 +357,7 @@ export function ScheduleView({
 
               <Badge
                 variant="secondary"
-                className="shrink-0 capitalize text-[10px] tracking-wider"
+                className="shrink-0 capitalize text-xs tracking-wider"
               >
                 {block.category}
               </Badge>

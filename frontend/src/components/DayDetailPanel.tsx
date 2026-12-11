@@ -435,7 +435,7 @@ export function DayDetailPanel({
       <div className="flex items-start justify-between gap-3">
         <div>
           {active.type === "day" && (
-            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
+            <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
               Daily map
             </p>
           )}

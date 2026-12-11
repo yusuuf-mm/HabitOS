@@ -333,11 +333,11 @@ export default function Dashboard() {
     summary?.stats.totalBehaviors === 0 && !onboardingDismissed;
 
   return (
-    <div className="space-y-7 font-sans">
+    <div className="space-y-5 font-sans">
       {/* Editorial Workspace Header */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+          <p className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
             {new Date().toLocaleDateString("en-US", {
               weekday: "long",
               month: "long",
@@ -345,7 +345,7 @@ export default function Dashboard() {
             })}
             {helperText ? ` · ${helperText}` : ""}
           </p>
-          <h1 className="font-display mt-1 text-4xl text-foreground sm:text-5xl">
+          <h1 className="font-display mt-1 text-4xl text-foreground">
             {firstName ? `${timeGreeting()}, ${firstName}.` : "Your week, at a glance"}
           </h1>
         </div>

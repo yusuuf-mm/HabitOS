@@ -625,7 +625,7 @@ export function WeekCalendar({
                         stroke={objective.ink}
                         size={14}
                       />
-                      <span className="font-mono text-[9px] opacity-80">{objective.short}</span>
+                      <span className="font-mono text-xs opacity-80">{objective.short}</span>
                       <span>{objective.label}</span>
                     </li>
                   ))}
@@ -658,7 +658,7 @@ export function WeekCalendar({
       {viewMode !== "monthly" && (
         <div className="mt-4 flex items-stretch gap-2">
           {!compact && viewMode === "weekly" && (
-            <div className="hidden w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary/50 font-mono text-[10px] uppercase tracking-wider text-muted-foreground sm:flex">
+            <div className="hidden w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary/50 font-sans text-xs uppercase tracking-wider text-muted-foreground sm:flex">
               Time
             </div>
           )}
@@ -742,7 +742,7 @@ export function WeekCalendar({
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((wd) => (
               <div
                 key={wd}
-                className="bg-secondary/75 px-2 py-1.5 text-center font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground"
+                className="bg-secondary/75 px-2 py-1.5 text-center font-sans text-xs font-medium uppercase tracking-wider text-muted-foreground"
               >
                 {wd}
               </div>
@@ -820,7 +820,7 @@ export function WeekCalendar({
                         </div>
                       ))}
                     {(sessionCount > 2 || itemsForCell.length > 2) && (
-                      <span className="block font-mono text-[9px] text-muted-foreground">
+                      <span className="block font-mono text-xs text-muted-foreground">
                         +more
                       </span>
                     )}
@@ -918,7 +918,7 @@ export function WeekCalendar({
                     {HOUR_MARKS.map((h) => (
                       <span
                         key={h}
-                        className="absolute right-2 -translate-y-2 font-mono text-[10px] text-muted-foreground"
+                        className="absolute right-2 -translate-y-2 font-mono text-xs text-muted-foreground"
                         style={{ top: `${(h - 5) * HOUR_PX + 8}px` }}
                       >
                         {`${h.toString().padStart(2, "0")}:00`}
@@ -1055,7 +1055,7 @@ export function WeekCalendar({
                         stroke={objective.ink}
                         size={14}
                       />
-                      <span aria-hidden="true" className="font-mono text-[10px] opacity-80">
+                      <span aria-hidden="true" className="font-mono text-xs opacity-80">
                         {objective.short}
                       </span>
                       <span className="truncate font-medium">{s.title}</span>
@@ -1100,7 +1100,7 @@ export function WeekCalendar({
                 {HOUR_MARKS.map((h) => (
                   <span
                     key={h}
-                    className="absolute right-2 -translate-y-2 font-mono text-[10px] text-muted-foreground"
+                    className="absolute right-2 -translate-y-2 font-mono text-xs text-muted-foreground"
                     style={{ top: `${(h - 5) * HOUR_PX + 8}px` }}
                   >
                     {`${h.toString().padStart(2, "0")}:00`}
@@ -1134,12 +1134,12 @@ export function WeekCalendar({
                       )}
                     >
                       {day.unavailable && (
-                        <p className="absolute left-1 right-1 top-2 text-center text-[10px] text-amber-700 dark:text-amber-300">
+                        <p className="absolute left-1 right-1 top-2 text-center text-xs text-amber-700 dark:text-amber-300">
                           Unavailable
                         </p>
                       )}
                       {isEmpty && (
-                        <p className="absolute left-1 right-1 top-2 text-center text-[10px] text-muted-foreground">
+                        <p className="absolute left-1 right-1 top-2 text-center text-xs text-muted-foreground">
                           Nothing planned
                         </p>
                       )}
@@ -1153,7 +1153,7 @@ export function WeekCalendar({
                           aria-label={`${fullDate(day.date)}, deadline ${dl.title}`}
                           onClick={() => onOpenBlock({ type: "deadline", day, item: dl })}
                           onKeyDown={(e) => handleBlockKeyDown(e, dayIndex, i, "deadline")}
-                          className="motion-item absolute left-1 z-10 flex items-center gap-1 rounded border border-warning/35 bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                          className="motion-item absolute left-1 z-10 flex items-center gap-1 rounded border border-warning/35 bg-warning/15 px-1.5 py-0.5 text-xs font-medium text-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                           style={{ top: `${i * 20 + 2}px` }}
                         >
                           <Flag className="h-3 w-3 shrink-0" />

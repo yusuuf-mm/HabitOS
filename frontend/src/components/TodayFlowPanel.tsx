@@ -258,7 +258,7 @@ export function TodayFlowPanel({
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          <p className="font-sans text-xs uppercase tracking-widest text-muted-foreground">
             {isToday ? "Living today" : "Selected day"}
           </p>
           <h2 className="mt-0.5 text-lg font-semibold tracking-tight text-foreground">
@@ -296,7 +296,7 @@ export function TodayFlowPanel({
       {spotlightSession && (
         <div className="rounded-xl border border-accent/25 bg-accent/8 px-3.5 py-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-accent">
+            <span className="inline-flex items-center gap-1.5 font-sans text-xs font-medium uppercase tracking-wider text-accent">
               <Sparkles className="h-3 w-3" />
               {toMinutes(spotlightSession.startTime) <= nowMinutes ? "In window now" : "Up next"}
             </span>
@@ -334,7 +334,7 @@ export function TodayFlowPanel({
             >
               <Flag className="h-3.5 w-3.5 shrink-0 text-warning" />
               <span className="truncate">{dl.title}</span>
-              <span className="ml-auto shrink-0 font-mono text-[11px] text-muted-foreground">
+              <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground">
                 Due
               </span>
             </button>
@@ -386,7 +386,7 @@ export function TodayFlowPanel({
                     <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-foreground">{c.title}</p>
-                      <p className="font-mono text-[11px] text-muted-foreground">
+                      <p className="font-mono text-xs text-muted-foreground">
                         {c.startTime && c.endTime ? `${c.startTime}–${c.endTime}` : "Fixed"} · Fixed
                       </p>
                     </div>
@@ -473,7 +473,7 @@ export function TodayFlowPanel({
                       {s.title}
                     </span>
                   </div>
-                  <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 font-mono text-xs text-muted-foreground">
                     {s.startTime}–{s.endTime} · {s.duration}m
                     {released ? " · Released" : ""}
                   </p>

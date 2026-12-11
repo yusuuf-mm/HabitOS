@@ -30,7 +30,7 @@ export function InsightTiles({ series, days, failed = false }: InsightTilesProps
   return (
     <div className="grid gap-6 sm:grid-cols-2">
       <div className="workspace-surface p-5">
-        <p className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+        <p className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
           Sessions done
         </p>
         <p className="mt-1.5 font-mono text-3xl font-semibold tabular-nums text-foreground">
@@ -60,13 +60,13 @@ export function InsightTiles({ series, days, failed = false }: InsightTilesProps
             {failed ? "Trend data could not be loaded." : "No data yet"}
           </p>
         )}
-        <p className="mt-2 text-[11px] text-muted-foreground">
+        <p className="mt-2 text-xs text-muted-foreground">
           completed sessions, {rangeLabel} · daily sparkline
         </p>
       </div>
 
       <div className="workspace-surface p-5">
-        <p className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+        <p className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
           Minutes planned
         </p>
         <p className="mt-1.5 font-mono text-3xl font-semibold tabular-nums text-foreground">
@@ -96,7 +96,7 @@ export function InsightTiles({ series, days, failed = false }: InsightTilesProps
             {failed ? "Trend data could not be loaded." : "No data yet"}
           </p>
         )}
-        <p className="mt-2 text-[11px] text-muted-foreground">
+        <p className="mt-2 text-xs text-muted-foreground">
           planned minutes, {rangeLabel} · daily sparkline
         </p>
       </div>

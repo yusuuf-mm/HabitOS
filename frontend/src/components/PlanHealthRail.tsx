@@ -63,7 +63,7 @@ export function PlanHealthRail({ summary, rangeDays, onRangeChange }: PlanHealth
           <div className="flex items-center gap-3">
             <ProgressArc value={stats?.completionRate} />
             <div>
-              <h2 className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+              <h2 className="font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
                 Plan health
               </h2>
               <p className="text-xs text-muted-foreground">
