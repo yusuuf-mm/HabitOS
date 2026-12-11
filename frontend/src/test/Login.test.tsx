@@ -22,9 +22,41 @@ describe("Login Page", () => {
             </BrowserRouter>
         );
 
-        expect(screen.getByText(/Sign in to continue to HabitOS/i)).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: /Welcome back\./i })).toBeInTheDocument();
+        expect(screen.getByText(/Continue building a life that works for you/i)).toBeInTheDocument();
         expect(screen.getByPlaceholderText(/you@example.com/i)).toBeInTheDocument();
-        expect(screen.getByPlaceholderText(/••••••••/i)).toBeInTheDocument();
+        expect(screen.getByPlaceholderText(/Enter your password/i)).toBeInTheDocument();
+    });
+
+    it("toggles password visibility with a keyboard-accessible control", () => {
+        render(
+            <BrowserRouter>
+                <Login />
+            </BrowserRouter>
+        );
+
+        const passwordInput = screen.getByPlaceholderText(/Enter your password/i);
+        const toggle = screen.getByRole("button", { name: /show password/i });
+        expect(passwordInput).toHaveAttribute("type", "password");
+        fireEvent.click(toggle);
+        expect(passwordInput).toHaveAttribute("type", "text");
+        expect(screen.getByRole("button", { name: /hide password/i })).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("shows a clear message when authentication is rejected", async () => {
+        mockLogin.mockReset().mockResolvedValue({ success: false, error: "Incorrect email or password." });
+
+        render(
+            <BrowserRouter>
+                <Login />
+            </BrowserRouter>
+        );
+
+        fireEvent.change(screen.getByPlaceholderText(/you@example.com/i), { target: { value: "test@example.com" } });
+        fireEvent.change(screen.getByPlaceholderText(/Enter your password/i), { target: { value: "wrong-password" } });
+        fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent("Incorrect email or password.");
     });
 
     it("calls login on form submission", async () => {
@@ -37,7 +69,7 @@ describe("Login Page", () => {
         );
 
         const emailInput = screen.getByPlaceholderText(/you@example.com/i);
-        const passwordInput = screen.getByPlaceholderText(/••••••••/i);
+        const passwordInput = screen.getByPlaceholderText(/Enter your password/i);
         const submitButton = screen.getByRole("button", { name: /sign in/i });
 
         fireEvent.change(emailInput, { target: { value: "test@example.com" } });
