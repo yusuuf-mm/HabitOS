@@ -2093,3 +2093,61 @@ Branch `feat/workspace-experience`, merged with `origin/main` (`1f29bae`) at `a5
 - Frontend ESLint (`npm run lint`): **exit 0**, 0 errors, 10 pre-existing warnings (`HelperPanel.tsx`, `WeekCalendar.tsx`, `Behaviors.tsx`, and `ui/*`).
 - Frontend Vite production build (`npm run build`): **exit 0** (`dist/` built cleanly; existing Browserslist age and chunk-size notices remain).
 - Live browser verification remains blocked locally by `browser` subagent `RESOURCE_EXHAUSTED (code 429)` quota limits on `flash` (pending user choice of alternate model or direct review on the PR #17 Vercel preview deployment).
+
+---
+
+## Phase 11 - Calm light redesign implementation (feat/workspace-experience, follow-up)
+
+Branch was reset to `origin/main` (`3275163`, PR #18 merge) with
+`--force-with-lease` after `git log origin/main..origin/feat/workspace-experience`
+printed nothing. No new branch created. Frontend-only; no backend, API, or
+production config changes. The local capture backend ran with process-env
+`DATABASE_POOL_SIZE=5`/`DATABASE_MAX_OVERFLOW=0` only — tracked defaults stay
+20 and Railway has no `DATABASE_POOL_SIZE` variable set (verified by name).
+
+**Audit first (this PR's docs)**
+
+- `docs/design/AUDIT.md`: measured inventory (138 unique hex colours before),
+  WCAG contrast failures (light borders 1.61–1.79:1, habit borders
+  1.52–1.92:1, dark destructive 4.24:1, dark borders ~1.4:1), component
+  variants, calendar/layout/floater/a11y findings with before metrics
+  (dashboard 2.23 screens at 1366x768; orb rect at page bottom, hit-test miss).
+- `docs/design/BRIEF.md`, `PROPOSAL.md`, `tokens.proposed.css/.ts`.
+- Screenshots: `screens-before/` and `screens/` (96 each, light/dark x
+  1366x768/1440x900/390x844, Playwright local demo account; forced states
+  labelled MOCKED in manifests).
+
+**Implementation slices (each verified: targeted tests + tsc + lint + build)**
+
+1. `449d0c3` Tokens adopted as single source (HSL triplets in `index.css` +
+   Tailwind `hairline`/`strong` colours; wellness/creativity bars darkened
+   in CSS + `objectivePalette.ts`). Core contrast failures fixed.
+2. `0a504b3` Surfaces/borders: hairline cards + `--shadow-1`, calendar lines
+   to hairline/strong tokens, auth/landing palettes mapped to core tokens
+   (orange accent -> the one green).
+3. `239c46a` Calendar: objective tint + 3px left bar (per-habit palettes
+   deleted), viewport-fitted height opened at current time, past days 0.62fr.
+   Contrast analyzer after: **zero failures**.
+4. `18129a3` + `0f68318` Dashboard above-fold compaction; all labels >=12px
+   (16 remaining swept in the follow-up), mono only for times/numbers.
+5. `176c68a` Assistant floater portalled to `document.body`, safe-area
+   insets, page bottom padding, scrollbar gutter. Measured after: orb rect
+   top 696 at 1366x768, fixed, hit-test pass (before: top 1640, miss).
+6. `1f99174` Components: shared `EmptyState`/`ErrorState`
+   (`ui/state.tsx`, adopted in BehaviorList; loading was already the shared
+   `PageLoader`), Button/Input min-44px targets, token-aligned Card,
+   focus-visible badge, 44px nav/complete tap targets.
+
+**Checks (actual)**
+
+- Frontend Vitest full suite: **16 files, 108 passed** (109 before minus the
+  removed per-habit-colour test). `tsc --noEmit` exit 0. ESLint 0 errors,
+  10 pre-existing warnings. Vite build passes (chunk-size notice only).
+- Contrast re-measure after slices 1-3: **0 failures** (scripted WCAG pairs
+  over live `index.css` values). Proposed-token ratios: light text 15.43:1
+  page / muted 5.23:1 / accent 5.16:1; dark text 17.03:1 / muted 7.50:1.
+- Horizontal overflow: none at 1366x768 or 390x844 on dashboard, behaviors,
+  schedule, optimization, history (scripted check).
+- MOCKED evidence: frontend unit tests mock API/auth/WebSocket; screenshot
+  error state is forced (API aborted) and labelled MOCKED in manifests;
+  assistant listening used a fake media device where reached.
