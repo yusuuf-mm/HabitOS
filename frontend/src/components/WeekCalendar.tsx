@@ -909,7 +909,7 @@ export function WeekCalendar({
               <div
                 ref={scrollRef}
                 className={cn(
-                  "calendar-scroll flex overflow-y-auto overscroll-contain rounded-xl border border-hairline bg-card",
+                  "calendar-scroll flex overflow-y-auto overscroll-contain rounded-xl border border-hairline bg-card [scrollbar-gutter:stable]",
                   scrollHeightClass,
                 )}
               >
@@ -1090,7 +1090,7 @@ export function WeekCalendar({
           <div
             ref={scrollRef}
             className={cn(
-              "calendar-scroll flex overflow-y-auto overscroll-contain rounded-xl border border-hairline bg-card",
+              "calendar-scroll flex overflow-y-auto overscroll-contain rounded-xl border border-hairline bg-card [scrollbar-gutter:stable]",
               scrollHeightClass,
             )}
           >

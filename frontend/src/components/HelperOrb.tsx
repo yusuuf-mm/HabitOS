@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CalendarClock, Flag, ListTodo, Mic, Plus, Sparkles, Trash2, X } from "lucide-react";
 import {
   HelperPanel,
@@ -162,13 +163,13 @@ export function HelperOrb({
     unavailable: "unavailable",
   };
 
-  return (
+  return createPortal(
     <>
       <button
         type="button"
         aria-label={`Plan assistant${stateLabel[displayState] ? ` — ${stateLabel[displayState]}` : ""}`}
         onClick={openPanel}
-        className="tactile-press fixed bottom-5 right-4 z-40 flex h-12 items-center gap-2.5 rounded-full border border-border bg-card px-3.5 shadow-lg hover:border-accent/60 hover:shadow-xl sm:bottom-6 sm:right-6"
+        className="tactile-press fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-40 flex h-12 items-center gap-2.5 rounded-full border border-border bg-card px-3.5 shadow-lg hover:border-accent/60 hover:shadow-xl sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:right-6"
       >
         <svg
           viewBox="0 0 40 40"
@@ -227,7 +228,7 @@ export function HelperOrb({
         <button
           type="button"
           onClick={openPanel}
-          className="fixed bottom-20 right-4 z-40 rounded-full border border-border bg-card px-3 py-1 text-xs shadow sm:bottom-20 sm:right-6"
+          className="fixed bottom-[calc(env(safe-area-inset-bottom)+5rem)] right-4 z-40 rounded-full border border-border bg-card px-3 py-1 text-xs shadow sm:bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] sm:right-6"
           aria-label="Retry plan assistant"
         >
           Retry
@@ -238,7 +239,7 @@ export function HelperOrb({
         <div
           role="dialog"
           aria-label="Plan assistant"
-          className="reveal-stagger fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:top-auto sm:max-h-[min(640px,calc(100vh-2.5rem))] sm:w-[27rem] sm:max-w-[92vw] sm:rounded-2xl"
+          className="reveal-stagger fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col overflow-hidden rounded-t-2xl border border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:top-auto sm:max-h-[min(640px,calc(100vh-2.5rem))] sm:w-[27rem] sm:max-w-[92vw] sm:rounded-2xl"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border bg-secondary/45 px-4 py-3">
             <div className="flex items-center gap-2">
@@ -388,6 +389,7 @@ export function HelperOrb({
           </div>
         </div>
       )}
-    </>
+    </>,
+    document.body
   );
 }
