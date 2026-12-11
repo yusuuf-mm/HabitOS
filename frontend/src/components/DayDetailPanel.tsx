@@ -364,45 +364,61 @@ export function DayDetailPanel({
     });
     const openBlock = onOpenBlock ?? (() => undefined);
     const all = [
-      ...d.sessions.map((s) => ({
-        time: s.startTime,
-        label: `${s.startTime}–${s.endTime} · ${s.title} (session)`,
-        open: () => openBlock({ type: "session" as const, day: d, session: s }),
+      ...d.sessions.map((session) => ({
+        time: `${session.startTime}–${session.endTime}`,
+        label: session.title,
+        status: session.releasedAt ? "Released" : session.completed ? "Completed" : "Planned",
+        state: session.releasedAt ? "released" : session.completed ? "complete" : "planned",
+        open: () => openBlock({ type: "session" as const, day: d, session }),
       })),
-      ...d.commitments.map((c) => ({
-        time: c.startTime ?? "99:99",
-        label: `${c.startTime ?? ""}–${c.endTime ?? ""} · ${c.title} (fixed)`,
-        open: () => openBlock({ type: "commitment" as const, day: d, item: c }),
+      ...d.commitments.map((commitment) => ({
+        time: commitment.startTime && commitment.endTime
+          ? `${commitment.startTime}–${commitment.endTime}`
+          : "99:99",
+        label: commitment.title,
+        status: "Fixed",
+        state: "fixed",
+        open: () => openBlock({ type: "commitment" as const, day: d, item: commitment }),
       })),
-      ...d.deadlines.map((dl) => ({
+      ...d.deadlines.map((deadline) => ({
         time: "99:99",
-        label: `Deadline · ${dl.title}`,
-        open: () => openBlock({ type: "deadline" as const, day: d, item: dl }),
+        label: `Deadline · ${deadline.title}`,
+        status: `Due ${deadline.dueOn ?? deadline.date}`,
+        state: "deadline",
+        open: () => openBlock({ type: "deadline" as const, day: d, item: deadline }),
       })),
     ].sort((a, b) => a.time.localeCompare(b.time));
     content = (
-      <div className="space-y-3">
+      <div className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          {d.sessions.length} sessions, {d.commitments.length} commitments, {d.deadlines.length} deadline(s)
+          {d.sessions.filter((session) => session.completed).length} of {d.sessions.length} sessions complete · {d.commitments.length} fixed · {d.deadlines.length} deadlines
         </p>
         {all.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {d.unavailable ? "This day could not be loaded." : "Nothing planned"}
           </p>
         ) : (
-          <ul className="space-y-1.5">
+          <ol className="daily-map-timeline" aria-label={`Daily map for ${title}`}>
             {all.map((entry, i) => (
-              <li key={i} className="text-sm">
+              <li
+                key={`${entry.state}-${i}`}
+                className="daily-map-entry"
+                style={{ animationDelay: `${Math.min(i * 25, 200)}ms` }}
+              >
+                <span className={`daily-map-marker daily-map-marker-${entry.state}`} aria-hidden="true" />
                 <button
                   type="button"
                   onClick={entry.open}
-                  className="rounded text-left underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="daily-map-entry-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  aria-label={`${entry.time === "99:99" ? "Untimed" : entry.time}, ${entry.label}, ${entry.status}`}
                 >
-                  {entry.label}
+                  <span className="daily-map-entry-time">{entry.time === "99:99" ? "Any time" : entry.time}</span>
+                  <span className="daily-map-entry-label">{entry.label}</span>
+                  <span className="daily-map-entry-status">{entry.status}</span>
                 </button>
               </li>
             ))}
-          </ul>
+          </ol>
         )}
       </div>
     );
@@ -414,10 +430,17 @@ export function DayDetailPanel({
       tabIndex={-1}
       role="dialog"
       aria-label={title || "Details"}
-      className="reveal-stagger fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-2xl border border-border bg-card p-5 shadow-xl sm:inset-x-auto sm:bottom-auto sm:right-5 sm:top-20 sm:max-h-[calc(100vh-6rem)] sm:w-88 sm:max-w-[22rem] sm:rounded-2xl"
+      className="motion-panel-enter fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-2xl border border-border bg-card p-5 shadow-xl sm:inset-x-auto sm:bottom-auto sm:right-5 sm:top-20 sm:max-h-[calc(100vh-6rem)] sm:w-88 sm:max-w-[22rem] sm:rounded-2xl"
     >
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-base font-semibold">{title}</h2>
+        <div>
+          {active.type === "day" && (
+            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
+              Daily map
+            </p>
+          )}
+          <h2 className="text-base font-semibold">{title}</h2>
+        </div>
         <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close details">
           <X className="h-4 w-4" />
         </Button>

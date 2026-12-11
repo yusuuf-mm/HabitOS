@@ -70,7 +70,7 @@ export function BehaviorList({
         <div
           key={behavior.id}
           className={cn(
-            "group dashboard-card flex items-start justify-between gap-4 p-4 transition-all hover:shadow-md",
+            "group dashboard-card motion-item flex items-start justify-between gap-4 p-4 hover:shadow-md",
             !behavior.isActive && "opacity-60"
           )}
           style={{ animationDelay: `${index * 50}ms` }}
@@ -140,7 +140,8 @@ export function BehaviorList({
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                aria-label={`Actions for ${behavior.name}`}
+                className="h-8 w-8 shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
               >
                 <MoreVertical className="h-4 w-4" />
               </Button>

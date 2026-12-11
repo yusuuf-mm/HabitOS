@@ -18,10 +18,10 @@ interface WeekPlanDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   weekStart: string;
-  onApplied: () => void;
+  onApplied: (date: string) => void;
 }
 
-type Phase = "loading" | "ready" | "applying" | "applied" | "error";
+type Phase = "loading" | "ready" | "applying" | "error";
 
 interface ApplyFailure {
   message: string;
@@ -173,9 +173,6 @@ export function WeekPlanDialog({
   const [preview, setPreview] = useState<Awaited<
     ReturnType<typeof apiClient.optimization.previewWeek>
   >["data"]>(null);
-  const [applied, setApplied] = useState<Awaited<
-    ReturnType<typeof apiClient.optimization.applyWeek>
-  >["data"]>(null);
   const [error, setError] = useState<string | null>(null);
   const [failure, setFailure] = useState<ApplyFailure | null>(null);
 
@@ -188,7 +185,6 @@ export function WeekPlanDialog({
     setPhase("loading");
     setError(null);
     setFailure(null);
-    setApplied(null);
     try {
       const response = await apiClient.optimization.previewWeek(weekStart);
       setPreview(response.data);
@@ -230,9 +226,8 @@ export function WeekPlanDialog({
           applicable.map((day) => [day.date, day.resultHash ?? ""]),
         ),
       });
-      setApplied(response.data);
-      setPhase("applied");
-      onApplied();
+      onApplied(response.data.days[0]?.date ?? solvedDates[0]);
+      onOpenChange(false);
     } catch (cause) {
       const parsed = applyFailure(cause);
       setFailure(parsed);
@@ -269,6 +264,12 @@ export function WeekPlanDialog({
           >
             Planning {localDates.length} day{localDates.length === 1 ? "" : "s"}...
           </div>
+        )}
+
+        {phase === "applying" && (
+          <p role="status" aria-live="polite" className="py-8 text-center text-sm text-muted-foreground">
+            Applying your plan and opening the first planned day in the Daily Map…
+          </p>
         )}
 
         {phase === "error" && (
@@ -386,45 +387,14 @@ export function WeekPlanDialog({
               </Button>
               <Button
                 onClick={() => void handleApply()}
-                disabled={phase === "applying" || solvedDates.length === 0}
+                disabled={solvedDates.length === 0}
               >
-                {phase === "applying"
-                  ? `Applying ${solvedDates.length} day${solvedDates.length === 1 ? "" : "s"}...`
-                  : `Apply ${solvedDates.length} day${solvedDates.length === 1 ? "" : "s"}`}
+                {`Apply ${solvedDates.length} day${solvedDates.length === 1 ? "" : "s"}`}
               </Button>
             </DialogFooter>
           </>
         )}
 
-        {phase === "applied" && applied && (
-          <div role="status" className="space-y-3">
-            <div>
-              <h3 className="font-medium">Week planned</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {applied.appliedDays} day{applied.appliedDays === 1 ? "" : "s"}{" "}
-                applied. The calendar now shows each solved day's sessions.
-              </p>
-            </div>
-            {applied.skippedDays.length > 0 && (
-              <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-950/40">
-                <p className="font-medium text-amber-900 dark:text-amber-100">
-                  {applied.skippedDays.length} day
-                  {applied.skippedDays.length === 1 ? "" : "s"} skipped
-                </p>
-                <ul className="mt-1 list-disc space-y-0.5 pl-5 text-amber-900 dark:text-amber-100">
-                  {applied.skippedDays.map((skip) => (
-                    <li key={skip.date}>
-                      {dayLabel(skip.date)} — {skip.message}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            <DialogFooter className="border-t pt-4">
-              <Button onClick={() => onOpenChange(false)}>Done</Button>
-            </DialogFooter>
-          </div>
-        )}
       </DialogContent>
     </Dialog>
   );

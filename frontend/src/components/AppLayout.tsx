@@ -35,11 +35,11 @@ export function AppLayout() {
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileMenuOpen(false);
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
   }, [mobileMenuOpen]);
 
   if (isLoading) {
@@ -71,7 +71,7 @@ export function AppLayout() {
       </a>
 
       {/* Unified Floating Workspace Header */}
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border/75 bg-background/88 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
           {/* Brand */}
           <Link
@@ -87,7 +87,7 @@ export function AppLayout() {
           {/* Desktop Pill Navigation */}
           <nav
             aria-label="Primary workspace navigation"
-            className="hidden items-center gap-1 rounded-full border border-border/80 bg-secondary/65 p-1 lg:flex"
+            className="hidden items-center gap-1 rounded-full border border-border/80 bg-secondary/70 p-1 lg:flex"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = location.pathname === item.path;
@@ -97,7 +97,7 @@ export function AppLayout() {
                   to={item.path}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "tactile-press flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "motion-item tactile-press flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive
                       ? "bg-card text-foreground shadow-sm ring-1 ring-border/70"
                       : "text-muted-foreground hover:text-foreground",
@@ -114,7 +114,7 @@ export function AppLayout() {
           <div className="hidden items-center gap-2 lg:flex">
             <Link
               to="/onboarding"
-              className="tactile-press inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/70 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-accent/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="tactile-press inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/80 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-accent/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               title="Guided setup for priorities and habits"
             >
               <SlidersHorizontal className="h-3.5 w-3.5 text-accent" />
@@ -151,9 +151,9 @@ export function AppLayout() {
             variant="ghost"
             size="icon"
             className="h-10 w-10 rounded-full lg:hidden"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileMenuOpen}
-            aria-controls="workspace-mobile-nav"
-            aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+            aria-controls="mobile-navigation"
             onClick={() => setMobileMenuOpen((open) => !open)}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -163,20 +163,18 @@ export function AppLayout() {
 
       {/* Mobile Navigation Sheet */}
       {mobileMenuOpen && (
-        <div
-          id="workspace-mobile-nav"
-          className="fixed inset-x-0 bottom-0 top-16 z-40 flex flex-col justify-between bg-background/95 p-5 backdrop-blur-md lg:hidden"
-        >
-          <nav aria-label="Mobile workspace navigation" className="space-y-1.5">
+        <div className="motion-panel-enter fixed inset-x-0 bottom-0 top-16 z-40 flex flex-col justify-between bg-background/95 p-5 backdrop-blur-md lg:hidden">
+          <nav id="mobile-navigation" aria-label="Mobile navigation" className="space-y-1.5">
             {NAV_ITEMS.map((item) => {
               const isActive = location.pathname === item.path;
               return (
                 <Link
                   key={item.path}
                   to={item.path}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "flex min-h-[44px] items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors",
+                    "motion-item flex min-h-[44px] items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive
                       ? "bg-accent/10 text-accent ring-1 ring-accent/20"
                       : "text-muted-foreground hover:bg-secondary hover:text-foreground",
@@ -223,7 +221,9 @@ export function AppLayout() {
       {/* Main Content */}
       <main id="workspace-main" className="min-w-0 flex-1">
         <div
+          key={location.pathname}
           className={cn(
+            "motion-route-enter",
             location.pathname === "/dashboard" ? "page-content-wide" : "page-content",
           )}
         >

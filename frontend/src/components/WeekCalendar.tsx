@@ -188,7 +188,7 @@ function SessionButton({
       aria-label={`${dayName(day.date)} ${session.startTime} to ${session.endTime}, ${session.title}, planned session${released ? ", released" : session.completed ? ", completed" : ""}`}
       onClick={() => onOpenBlock({ type: "session", day, session })}
       onKeyDown={(e) => onKeyDown(e, dayIndex, index, "session")}
-      className={`tactile-press absolute overflow-hidden rounded-md px-1.5 py-0.5 text-left hover:z-20 hover:shadow-sm ${stateClass}`}
+      className={`motion-item tactile-press absolute overflow-hidden rounded-md px-1.5 py-0.5 text-left hover:z-20 hover:shadow-sm focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${stateClass}`}
       style={{
         top: `${topPx(session.startTime)}px`,
         height: `${heightPx(session.startTime, session.endTime)}px`,
@@ -253,7 +253,7 @@ function CommitmentButton({
       aria-label={`${dayName(day.date)} ${commitment.startTime ?? ""} to ${commitment.endTime ?? ""}, ${commitment.title}, fixed commitment`}
       onClick={() => onOpenBlock({ type: "commitment", day, item: commitment })}
       onKeyDown={(e) => onKeyDown(e, dayIndex, index, "commitment")}
-      className="tactile-press absolute overflow-hidden rounded-md border border-dashed border-zinc-400 commitment-hatch px-1.5 py-0.5 text-left text-zinc-700 hover:z-20 dark:border-zinc-500 dark:text-zinc-200"
+      className="motion-item tactile-press absolute overflow-hidden rounded-md border border-dashed border-zinc-400 commitment-hatch px-1.5 py-0.5 text-left text-zinc-700 hover:z-20 focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-zinc-500 dark:text-zinc-200"
       style={{
         top: timed ? `${topPx(commitment.startTime ?? "00:00")}px` : `${48 + index * 26}px`,
         height: timed
@@ -491,10 +491,10 @@ export function WeekCalendar({
               }}
               className={
                 isSelected
-                  ? "tactile-press min-w-[3.5rem] rounded-xl border border-accent bg-accent/10 px-1.5 py-2 text-center text-xs font-semibold text-foreground shadow-sm"
+                  ? "motion-item tactile-press min-w-[3.5rem] rounded-xl border border-accent bg-accent/10 px-1.5 py-2 text-center text-xs font-semibold text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   : isToday
-                    ? "tactile-press min-w-[3.5rem] rounded-xl border border-accent/50 bg-card px-1.5 py-2 text-center text-xs font-semibold text-foreground hover:bg-secondary/70"
-                    : "tactile-press min-w-[3.5rem] rounded-xl border border-transparent px-1.5 py-2 text-center text-xs font-medium text-muted-foreground hover:border-border/70 hover:bg-secondary/50 hover:text-foreground"
+                    ? "motion-item tactile-press min-w-[3.5rem] rounded-xl border border-accent/55 bg-card px-1.5 py-2 text-center text-xs font-semibold text-foreground hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                    : "motion-item tactile-press min-w-[3.5rem] rounded-xl border border-transparent px-1.5 py-2 text-center text-xs font-medium text-muted-foreground hover:border-border/70 hover:bg-secondary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               }
             >
               <span className="block text-[11px] uppercase tracking-wide opacity-75">
@@ -517,7 +517,7 @@ export function WeekCalendar({
 
       {compact ? (
         // 390px: the day strip above plus a single-day agenda. No inner scrollbar.
-        <div className="mt-4">
+        <div key={selectedDay?.date} className="motion-panel-enter mt-4" aria-live="polite">
           <h3 className="text-sm font-semibold">
             {shortDate(selectedDay?.date ?? "")}
             {planLabel(selectedDay?.planSource) && (
@@ -667,7 +667,7 @@ export function WeekCalendar({
                         aria-label={`${fullDate(day.date)}, deadline ${dl.title}`}
                         onClick={() => onOpenBlock({ type: "deadline", day, item: dl })}
                         onKeyDown={(e) => handleBlockKeyDown(e, dayIndex, i, "deadline")}
-                        className="absolute left-1 z-10 flex items-center gap-1 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning"
+                        className="motion-item absolute left-1 z-10 flex items-center gap-1 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         style={{ top: `${i * 20}px` }}
                       >
                         <Flag className="h-3 w-3 shrink-0" />

@@ -881,7 +881,7 @@ export function OnboardingStudio({ userId, userName }: OnboardingStudioProps) {
               </h1>
               <p className="text-base text-muted-foreground">
                 {helperConfigured
-                  ? "Tell the Plan Assistant in plain words — appointments, errands, or deadlines — and it will anchor them so your habits fit around real life. Or jump straight to solving."
+                  ? "Tell the Plan Assistant about appointments, errands, or deadlines in plain words so your habits fit around real life. You can also jump straight to solving."
                   : "HabitOS is ready to solve your selected habits into 15-minute blocks. You can add fixed appointments anytime from the workspace."}
               </p>
             </div>
