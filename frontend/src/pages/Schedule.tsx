@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScheduleView } from "@/components/ScheduleView";
 import { PlanTools } from "@/components/PlanTools";
-import { HelperPanel } from "@/components/HelperPanel";
 import { PageLoader } from "@/components/Loader";
 import { apiClient } from "@/services/apiClient";
 import { useToast } from "@/hooks/use-toast";
+import { localISODate } from "@/lib/localDate";
 import type { DailySchedule } from "@/types";
 import type { HelperDayItem } from "@/types/helper";
 
@@ -17,20 +17,15 @@ export default function Schedule() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    fetchSchedule();
-  }, [currentDate]);
+  const currentDateStr = localISODate(currentDate);
 
-  const currentDateStr = currentDate.toISOString().split("T")[0];
-
-  const fetchSchedule = async () => {
+  const fetchSchedule = useCallback(async () => {
     setIsLoading(true);
     try {
-      const dateStr = currentDate.toISOString().split("T")[0];
-      const response = await apiClient.schedule.getSchedule(dateStr);
+      const response = await apiClient.schedule.getSchedule(currentDateStr);
       setSchedule(response.data);
       try {
-        const items = await apiClient.items.getDay(dateStr);
+        const items = await apiClient.items.getDay(currentDateStr);
         setDayItems(items);
       } catch (error) {
         console.error("Failed to fetch day items:", error);
@@ -40,7 +35,19 @@ export default function Schedule() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [currentDateStr]);
+
+  useEffect(() => {
+    void fetchSchedule();
+  }, [fetchSchedule]);
+
+  useEffect(() => {
+    const refresh = () => {
+      void fetchSchedule();
+    };
+    window.addEventListener("habitos:workspace-refresh", refresh);
+    return () => window.removeEventListener("habitos:workspace-refresh", refresh);
+  }, [fetchSchedule]);
 
   const handlePrevDay = () => {
     setCurrentDate((prev) => {
@@ -104,9 +111,7 @@ export default function Schedule() {
     }
   };
 
-  const isToday =
-    currentDate.toISOString().split("T")[0] ===
-    new Date().toISOString().split("T")[0];
+  const isToday = currentDateStr === localISODate(new Date());
 
   return (
     <div className="space-y-6">
@@ -154,8 +159,6 @@ export default function Schedule() {
         <div className="w-20" /> {/* Spacer for alignment */}
       </div>
 
-      <HelperPanel date={currentDateStr} onConfirmed={fetchSchedule} />
-
       {/* Schedule View */}
       {isLoading ? (
         <PageLoader text="Loading schedule..." />
@@ -163,7 +166,7 @@ export default function Schedule() {
         <div className="space-y-4">
           <PlanTools
             schedule={schedule}
-            date={currentDate.toISOString().split("T")[0]}
+            date={currentDateStr}
             onChanged={setSchedule}
           />
           <ScheduleView

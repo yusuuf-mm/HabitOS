@@ -3,6 +3,7 @@ import {
   Flag,
   Link2,
   Lock,
+  Plus,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -11,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ObjectiveShape } from "@/components/ObjectiveShape";
 import { resolveObjective } from "@/lib/objectivePalette";
+import { resolveHabitColor } from "@/lib/habitColors";
 import { localISODate } from "@/lib/localDate";
 import { declineSentence, declineSummary, relaxationSentence } from "@/lib/declines";
 import { summariseChanges, type PlanSession } from "@/lib/planDiff";
@@ -276,6 +278,19 @@ export function TodayFlowPanel({
             )}
           </div>
         </div>
+        {onOpenAssistant && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onOpenAssistant}
+            className="tactile-press shrink-0 gap-1 rounded-full px-2.5 text-xs"
+            title="Capture a to-do, appointment, or deadline with Assistant"
+          >
+            <Plus className="h-3.5 w-3.5 text-accent" />
+            Add to-do
+          </Button>
+        )}
       </div>
 
       {/* Spotlight for current / next session today */}
@@ -383,20 +398,24 @@ export function TodayFlowPanel({
 
             const s = entry.session;
             const style = resolveObjective(s.objectiveName);
+            const habitColor = resolveHabitColor(s.behaviorName || s.title);
             const released = Boolean(s.releasedAt);
             const busy = busySessionId === s.id;
 
             return (
               <li
                 key={`s-${s.id}`}
-                style={{ "--stagger": idx } as React.CSSProperties}
+                style={{
+                  "--stagger": idx,
+                  borderLeftColor: released ? undefined : habitColor.bar,
+                } as React.CSSProperties}
                 className={cn(
                   "reveal-stagger group flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-colors",
                   released
                     ? "border-dashed border-zinc-400/70 commitment-hatch opacity-65"
                     : s.completed
-                      ? "border-border/70 bg-secondary/45"
-                      : "border-border/80 bg-background/70 hover:border-border hover:bg-card",
+                      ? "border-border border-l-[3.5px] bg-secondary/55"
+                      : "border-border border-l-[3.5px] bg-background/70 hover:bg-secondary/40",
                 )}
               >
                 <button

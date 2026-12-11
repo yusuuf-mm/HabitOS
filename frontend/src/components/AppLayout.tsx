@@ -9,12 +9,16 @@ import {
   Menu,
   X,
   SlidersHorizontal,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import { HabitOSLogo } from "@/components/HabitOSLogo";
+import { HelperOrb } from "@/components/HelperOrb";
 
 const NAV_ITEMS = [
   { path: "/dashboard", label: "Workspace", icon: LayoutGrid },
@@ -26,6 +30,7 @@ const NAV_ITEMS = [
 
 export function AppLayout() {
   const { isAuthenticated, isLoading, user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -71,7 +76,7 @@ export function AppLayout() {
       </a>
 
       {/* Unified Floating Workspace Header */}
-      <header className="sticky top-0 z-30 border-b border-border/75 bg-background/88 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/92 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
           {/* Brand */}
           <Link
@@ -87,7 +92,7 @@ export function AppLayout() {
           {/* Desktop Pill Navigation */}
           <nav
             aria-label="Primary workspace navigation"
-            className="hidden items-center gap-1 rounded-full border border-border/80 bg-secondary/70 p-1 lg:flex"
+            className="hidden items-center gap-1 rounded-full border border-border bg-secondary/80 p-1 lg:flex"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = location.pathname === item.path;
@@ -99,7 +104,7 @@ export function AppLayout() {
                   className={cn(
                     "motion-item tactile-press flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive
-                      ? "bg-card text-foreground shadow-sm ring-1 ring-border/70"
+                      ? "bg-card text-foreground shadow-sm ring-1 ring-border"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -112,9 +117,25 @@ export function AppLayout() {
 
           {/* Right User & Quick Actions */}
           <div className="hidden items-center gap-2 lg:flex">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              className="tactile-press h-8 w-8 rounded-full border-border bg-card text-muted-foreground hover:text-foreground"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-3.5 w-3.5 text-warm" />
+              ) : (
+                <Moon className="h-3.5 w-3.5" />
+              )}
+            </Button>
+
             <Link
               to="/onboarding"
-              className="tactile-press inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/80 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-accent/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="tactile-press inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               title="Guided setup for priorities and habits"
             >
               <SlidersHorizontal className="h-3.5 w-3.5 text-accent" />
@@ -207,6 +228,15 @@ export function AppLayout() {
               </div>
             </div>
             <Button
+              type="button"
+              variant="outline"
+              onClick={toggleTheme}
+              className="min-h-[44px] w-full justify-start gap-3 rounded-xl"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4 text-warm" /> : <Moon className="h-4 w-4" />}
+              {theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            </Button>
+            <Button
               variant="outline"
               onClick={logout}
               className="min-h-[44px] w-full justify-start gap-3 rounded-xl"
@@ -230,6 +260,12 @@ export function AppLayout() {
           <Outlet />
         </div>
       </main>
+
+      {location.pathname !== "/dashboard" && (
+        <HelperOrb
+          onChanged={() => window.dispatchEvent(new Event("habitos:workspace-refresh"))}
+        />
+      )}
     </div>
   );
 }

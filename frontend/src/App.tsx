@@ -5,11 +5,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, useLocation } from "react-router-dom";
 import { AppRouter } from "./router";
 import { ServerWakeGate } from "@/components/ServerWakeGate";
+import { useTheme } from "@/hooks/useTheme";
 
 const queryClient = new QueryClient();
 
 function AppContent() {
   const { pathname } = useLocation();
+  useTheme();
   const routes = <AppRouter />;
 
   if (pathname === "/") return routes;

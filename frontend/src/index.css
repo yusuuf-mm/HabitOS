@@ -6,24 +6,24 @@
 
 @layer base {
   :root {
-    /* Harmonized with HabitOS Landing & Auth identity (#F6F0E6 paper, #242522 ink, #DAD3C7 stone, forest accent) */
-    --background: 38 35% 96%;
-    --foreground: 80 4% 14%;
+    /* Harmonized with HabitOS Landing & Auth identity — crisp stone borders on warm cream */
+    --background: 38 30% 94%;
+    --foreground: 80 6% 13%;
 
-    --card: 40 60% 99%;
-    --card-foreground: 80 4% 14%;
+    --card: 40 45% 99%;
+    --card-foreground: 80 6% 13%;
 
-    --popover: 40 60% 99%;
-    --popover-foreground: 80 4% 14%;
+    --popover: 40 45% 99%;
+    --popover-foreground: 80 6% 13%;
 
-    --primary: 80 4% 14%;
-    --primary-foreground: 40 60% 99%;
+    --primary: 80 6% 13%;
+    --primary-foreground: 40 45% 99%;
 
-    --secondary: 37 35% 92%;
-    --secondary-foreground: 80 4% 14%;
+    --secondary: 37 22% 89%;
+    --secondary-foreground: 80 6% 13%;
 
-    --muted: 37 30% 92%;
-    --muted-foreground: 40 5% 42%;
+    --muted: 37 20% 89%;
+    --muted-foreground: 38 8% 38%;
 
     --accent: 145 63% 30%;
     --accent-foreground: 0 0% 100%;
@@ -43,11 +43,53 @@
     --info: 200 80% 42%;
     --info-foreground: 0 0% 100%;
 
-    --border: 38 18% 84%;
-    --input: 38 18% 82%;
+    --border: 35 18% 74%;
+    --input: 35 18% 72%;
     --ring: 145 63% 30%;
 
     --radius: 0.75rem;
+
+    /* Per-habit calendar & flow color tokens (Light mode) */
+    --habit-0-bar: #1D8BF1;
+    --habit-0-ink: #0B4F8A;
+    --habit-0-tint: #E6F2FD;
+    --habit-0-border: #9CCCF8;
+    --habit-1-bar: #E8921F;
+    --habit-1-ink: #7A4600;
+    --habit-1-tint: #FDF1DF;
+    --habit-1-border: #F2CA8A;
+    --habit-2-bar: #10A37F;
+    --habit-2-ink: #065A42;
+    --habit-2-tint: #E2F5EE;
+    --habit-2-border: #8CD9C3;
+    --habit-3-bar: #7C5CFA;
+    --habit-3-ink: #48288F;
+    --habit-3-tint: #EFEAFC;
+    --habit-3-border: #C2B2FA;
+    --habit-4-bar: #E05A3F;
+    --habit-4-ink: #8C2D19;
+    --habit-4-tint: #FDEAE5;
+    --habit-4-border: #F4ACA0;
+    --habit-5-bar: #D64587;
+    --habit-5-ink: #882452;
+    --habit-5-tint: #FCEAF2;
+    --habit-5-border: #EEA4C7;
+    --habit-6-bar: #1598A5;
+    --habit-6-ink: #0C545D;
+    --habit-6-tint: #E4F4F5;
+    --habit-6-border: #8CD3DA;
+    --habit-7-bar: #6B941E;
+    --habit-7-ink: #3D5411;
+    --habit-7-tint: #EEF4E2;
+    --habit-7-border: #BED48C;
+    --habit-8-bar: #3B66E5;
+    --habit-8-ink: #1F3B8F;
+    --habit-8-tint: #E8EEFD;
+    --habit-8-border: #A5BCF8;
+    --habit-9-bar: #C86A28;
+    --habit-9-ink: #733912;
+    --habit-9-tint: #F8ECE3;
+    --habit-9-border: #E8B48E;
 
     /* Motion curves — exponential deceleration, no bounce */
     --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
@@ -94,54 +136,96 @@
   }
 
   .dark {
-    --background: 26 10% 7%;
-    --foreground: 36 18% 92%;
+    --background: 222 28% 6%;
+    --foreground: 210 20% 94%;
 
-    --card: 26 9% 10%;
-    --card-foreground: 36 18% 92%;
+    --card: 222 24% 9%;
+    --card-foreground: 210 20% 94%;
 
-    --popover: 26 9% 10%;
-    --popover-foreground: 36 18% 92%;
+    --popover: 222 24% 11%;
+    --popover-foreground: 210 20% 94%;
 
-    --primary: 36 18% 92%;
-    --primary-foreground: 26 10% 7%;
+    --primary: 210 20% 94%;
+    --primary-foreground: 222 28% 6%;
 
-    --secondary: 26 8% 14%;
-    --secondary-foreground: 36 18% 92%;
+    --secondary: 220 20% 14%;
+    --secondary-foreground: 210 20% 94%;
 
-    --muted: 26 8% 14%;
-    --muted-foreground: 30 7% 58%;
+    --muted: 220 18% 15%;
+    --muted-foreground: 218 14% 64%;
 
-    --accent: 168 50% 44%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 162 66% 45%;
+    --accent-foreground: 222 28% 6%;
 
-    --warm: 30 65% 56%;
-    --warm-foreground: 26 10% 7%;
+    --warm: 30 85% 58%;
+    --warm-foreground: 222 28% 6%;
 
-    --destructive: 0 60% 48%;
+    --destructive: 0 64% 54%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 145 50% 42%;
-    --success-foreground: 0 0% 100%;
+    --success: 155 60% 45%;
+    --success-foreground: 222 28% 6%;
 
-    --warning: 35 80% 52%;
-    --warning-foreground: 0 0% 100%;
+    --warning: 36 90% 56%;
+    --warning-foreground: 222 28% 6%;
 
-    --info: 200 75% 50%;
-    --info-foreground: 0 0% 100%;
+    --info: 200 82% 55%;
+    --info-foreground: 222 28% 6%;
 
-    --border: 26 8% 16%;
-    --input: 26 8% 16%;
-    --ring: 168 50% 44%;
+    --border: 220 18% 20%;
+    --input: 220 18% 22%;
+    --ring: 162 66% 45%;
 
-    --sidebar-background: 24 8% 4%;
-    --sidebar-foreground: 40 15% 92%;
-    --sidebar-primary: 170 50% 42%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 24 8% 10%;
-    --sidebar-accent-foreground: 40 15% 92%;
-    --sidebar-border: 24 8% 10%;
-    --sidebar-ring: 170 50% 42%;
+    --sidebar-background: 222 28% 5%;
+    --sidebar-foreground: 210 20% 94%;
+    --sidebar-primary: 162 66% 45%;
+    --sidebar-primary-foreground: 222 28% 6%;
+    --sidebar-accent: 220 20% 12%;
+    --sidebar-accent-foreground: 210 20% 94%;
+    --sidebar-border: 220 18% 16%;
+    --sidebar-ring: 162 66% 45%;
+
+    /* Per-habit calendar & flow color tokens (Dark mode) */
+    --habit-0-bar: #38A3FF;
+    --habit-0-ink: #A3D6FF;
+    --habit-0-tint: #0F273D;
+    --habit-0-border: #1E4D78;
+    --habit-1-bar: #F5A623;
+    --habit-1-ink: #FFD58E;
+    --habit-1-tint: #34230D;
+    --habit-1-border: #6E4918;
+    --habit-2-bar: #2DD4BF;
+    --habit-2-ink: #88F0E0;
+    --habit-2-tint: #0B2E26;
+    --habit-2-border: #185E52;
+    --habit-3-bar: #9D85FF;
+    --habit-3-ink: #CEC0FF;
+    --habit-3-tint: #231B3D;
+    --habit-3-border: #4A3882;
+    --habit-4-bar: #F27457;
+    --habit-4-ink: #FFB8A8;
+    --habit-4-tint: #361914;
+    --habit-4-border: #723228;
+    --habit-5-bar: #ED64A6;
+    --habit-5-ink: #FFB4D7;
+    --habit-5-tint: #361626;
+    --habit-5-border: #702D4E;
+    --habit-6-bar: #22B8CF;
+    --habit-6-ink: #92E8F2;
+    --habit-6-tint: #0D2C31;
+    --habit-6-border: #1B5963;
+    --habit-7-bar: #8CC63F;
+    --habit-7-ink: #C6EB90;
+    --habit-7-tint: #1F2B11;
+    --habit-7-border: #425B22;
+    --habit-8-bar: #5C85FF;
+    --habit-8-ink: #B4C8FF;
+    --habit-8-tint: #142142;
+    --habit-8-border: #2B4587;
+    --habit-9-bar: #E08645;
+    --habit-9-ink: #F9C59E;
+    --habit-9-tint: #311E11;
+    --habit-9-border: #663D20;
 
     --objective-health: #56B4E9;
     --objective-health-ink: #A8DDFF;
@@ -199,7 +283,7 @@
     @apply bg-card rounded-xl border border-border p-6;
   }
 
-  /* Week calendar: 72px per hour makes a 15-minute block 18px tall. */
+  /* Week & Day calendar: 72px per hour (15-min = 18px) inside a bounded scroll viewport. */
   .calendar-column {
     --calendar-hour: 72px;
     height: calc(19 * var(--calendar-hour));
@@ -207,17 +291,32 @@
       repeating-linear-gradient(
         to bottom,
         transparent 0,
-        transparent calc(var(--calendar-hour) / 4 - 1px),
-        hsl(var(--border) / 0.55) calc(var(--calendar-hour) / 4 - 1px),
-        hsl(var(--border) / 0.55) calc(var(--calendar-hour) / 4)
+        transparent calc(var(--calendar-hour) / 2 - 1px),
+        hsl(var(--border) / 0.42) calc(var(--calendar-hour) / 2 - 1px),
+        hsl(var(--border) / 0.42) calc(var(--calendar-hour) / 2)
       ),
       repeating-linear-gradient(
         to bottom,
         transparent 0,
         transparent calc(var(--calendar-hour) - 1px),
-        hsl(var(--border) / 0.95) calc(var(--calendar-hour) - 1px),
-        hsl(var(--border) / 0.95) var(--calendar-hour)
+        hsl(var(--border) / 0.92) calc(var(--calendar-hour) - 1px),
+        hsl(var(--border) / 0.92) var(--calendar-hour)
       );
+  }
+
+  .calendar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+
+  .calendar-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .calendar-scroll::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border));
+    border-radius: 9999px;
   }
 
   /* Commitments keep a neutral, hatched outline even in colour-blind modes. */
@@ -280,13 +379,13 @@
     @apply max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:py-10;
   }
 
-  /* Open editorial workspace surfaces (without heavy card boxing) */
+  /* Crisp editorial workspace surfaces with unmistakable boundaries in cream and dark modes */
   .workspace-surface {
-    @apply rounded-2xl border border-border/80 bg-card/85 transition-colors duration-200;
+    @apply rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(36,37,34,0.05)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.45)];
   }
 
   .workspace-band {
-    @apply border-t border-border/75 pt-8;
+    @apply border-t border-border pt-8;
   }
 
   .tactile-press {

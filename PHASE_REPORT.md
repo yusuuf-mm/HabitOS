@@ -2076,3 +2076,20 @@ Branch `feat/workspace-experience`, merged with `origin/main` (`1f29bae`) at `a5
 - Frontend ESLint (`npm run lint`): **exit 0**, 0 errors, 11 pre-existing warnings (`HelperPanel.tsx`, `WeekCalendar.tsx`, `Behaviors.tsx`, `Schedule.tsx`, and `ui/*`).
 - Frontend Vite production build (`npm run build`): **exit 0** (`dist/` built cleanly; existing Browserslist age and chunk-size notices remain).
 - **Live browser verification blocker:** An ephemeral SQLite schema (`preview.db` in local scratch) initialized cleanly with `sqlite+aiosqlite` and local Vite (`8080`) and FastAPI `uvicorn` (`8000`) servers started, but the automated browser verifier (`flash`) failed with `RESOURCE_EXHAUSTED (code 429): Individual quota reached`. No local Chromium, Edge, or Playwright CLI was available in the workspace, and a subsequent host restart terminated the local preview processes. Live desktop (`1440x950`) and mobile (`390x844`) visual rendering and end-to-end backend/Vercel preview verification remain pending in a browser.
+
+### Workspace refinement pass (calendar views, habit colors, dark mode, floating assistant & to-dos)
+
+**Changed (frontend only)**
+
+- **Light/dark theme + crisp surface definition (`hooks/useTheme.ts`, `App.tsx`, `AppLayout.tsx`, `index.css`):** Added persistent `habitos_theme` Light/Dark mode toggle in desktop and mobile navigation, strengthened warm stone hairline borders (`--border: 35 18% 74%`) on cream light surfaces so widgets and grid lines stand out clearly, and tuned obsidian charcoal dark mode tokens (`--background: 222 28% 6%`, `--card: 222 24% 9%`, `--border: 220 18% 20%`).
+- **Scrollable Daily / Weekly / Monthly calendar + per-habit colors (`lib/habitColors.ts`, `WeekCalendar.tsx`, `Dashboard.tsx`):** Wrapped hourly timeboxes in a bounded internally scrollable container (`max-h-[440px]`, toggleable to `max-h-[680px]` via Expand/Compact) with a sticky left hour gutter (`05:00`–`23:00`) and morning auto-scroll; added Daily, Weekly, and Monthly view switching (including cross-week navigation on date click in Monthly view); added deterministic per-habit stripe/tint/border colors (`resolveHabitColor`) alongside accessible `ObjectiveShape` markers.
+- **Focused Day View & floating bottom-right Assistant with To-dos (`Schedule.tsx`, `AppLayout.tsx`, `HelperOrb.tsx`, `TodayFlowPanel.tsx`):** Removed inline `HelperPanel` from `/schedule` ("Day View") so Day View focuses purely on daily execution while mounting the floating bottom-right `HelperOrb` across secondary routes (`onChanged` triggers `"habitos:workspace-refresh"`). Upgraded `HelperOrb` into a bottom-right floating dock with `Ask & capture` and `Assistant to-dos` tabs (listing and managing assistant-captured commitments and deadlines via `items.getRange`/`items.remove`), and added an `+ Add to-do` shortcut and matching habit color bars in `TodayFlowPanel`.
+- **Tests (`OnboardingAndTodayFlow.test.tsx`):** Added `MOCKED` tests covering `resolveHabitColor`, Daily/Weekly/Monthly calendar switching and height expansion, floating `HelperOrb` assistant to-dos display/removal, and `useTheme` light/dark switching.
+
+**Checks (actual)**
+
+- Frontend TypeScript (`npx tsc --noEmit`): **exit 0** (0 errors).
+- Frontend Vitest (`npm test`, **MOCKED** API, auth, and WebSocket hooks): **16 files, 109 tests passed**.
+- Frontend ESLint (`npm run lint`): **exit 0**, 0 errors, 10 pre-existing warnings (`HelperPanel.tsx`, `WeekCalendar.tsx`, `Behaviors.tsx`, and `ui/*`).
+- Frontend Vite production build (`npm run build`): **exit 0** (`dist/` built cleanly; existing Browserslist age and chunk-size notices remain).
+- Live browser verification remains blocked locally by `browser` subagent `RESOURCE_EXHAUSTED (code 429)` quota limits on `flash` (pending user choice of alternate model or direct review on the PR #17 Vercel preview deployment).
