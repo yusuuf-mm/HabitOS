@@ -2038,3 +2038,20 @@ f63aac3 fix(frontend): show plain-English password rules and 422 field errors on
 - Frontend Vite production build: **exit 0**; existing stale Browserslist data and large-chunk notices remain.
 - Browser preview at 1280×800 and 390×844: landing page and sample Day Map interaction were visible; selecting "Adjust as life happens" moved the marker and updated the cycle explanation. `/dashboard` redirected to `/login`, where the auth API reported "The server is not responding," so the authenticated apply-to-side-panel transition could not be exercised live. The dialog and panel behavior are covered by component tests; no sign-in attempt or live data change was made.
 - Local TypeScript check remains blocked by **36 existing diagnostics** in other components/services (including missing optional Radix/UI packages and existing API/type mismatches). No diagnostic was reported for the changed cycle, timeline, or dashboard files.
+
+## Authentication experience redesign
+
+**Changed**
+
+- Replaced the dark glass sign-in and registration cards with a shared, responsive split layout that reuses the public landing page's parchment, ink, orange, and serif typography.
+- Added a locally stored editorial workspace illustration, clear sign-in/sign-up copy, accessible password visibility control, loading and error states, and reduced-motion support.
+- Kept the existing email/password API, password rules, session handling, and dashboard redirect intact. No integration, environment variable, database migration, or backend script was added.
+- Password recovery, email verification, and social sign-in are not implemented by the current backend; the login form states that password recovery is unavailable rather than exposing a nonfunctional link.
+
+**Checks (actual)**
+
+- Frontend Vitest: **15 files, 102 tests passed**.
+- Frontend ESLint: **exit 0**, 11 existing warnings elsewhere in the project (0 errors).
+- Frontend Vite production build: **exit 0**; existing stale Browserslist data and large-chunk warnings remain.
+- Browser UI review at 986×796 and 390×844: sign-in and registration navigation, password visibility, weak-password validation, and no horizontal overflow at 390px. For isolated UI review, the existing backend-unavailable overlay was hidden in the browser only; no app code was changed for this. The live API remains unreachable, so successful sign-in/signup and live auth errors were not verified.
+- Root `npm test` ran the frontend suite successfully, then stopped because backend `pytest` is not installed in this workspace. Backend tests remain unverified.

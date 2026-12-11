@@ -37,7 +37,7 @@ describe("RegisterPage password guidance (MOCKED)", () => {
 
   it("prompts with the exact missing requirements while typing a weak password", () => {
     renderRegister();
-    const passwordInput = screen.getByPlaceholderText(/••••••••/i);
+    const passwordInput = screen.getByPlaceholderText(/Enter your password/i);
     fireEvent.change(passwordInput, { target: { value: "abc123" } });
     expect(screen.getByText(/Add: at least 8 characters · one capital letter/i)).toBeInTheDocument();
   });
@@ -50,7 +50,7 @@ describe("RegisterPage password guidance (MOCKED)", () => {
     fireEvent.change(screen.getByPlaceholderText(/you@example.com/i), {
       target: { value: "test@example.com" },
     });
-    fireEvent.change(screen.getByPlaceholderText(/••••••••/i), {
+    fireEvent.change(screen.getByPlaceholderText(/Enter your password/i), {
       target: { value: "abc123" },
     });
     fireEvent.click(screen.getByRole("button", { name: /create account/i }));
@@ -69,7 +69,7 @@ describe("RegisterPage password guidance (MOCKED)", () => {
     fireEvent.change(screen.getByPlaceholderText(/you@example.com/i), {
       target: { value: "test@example.com" },
     });
-    fireEvent.change(screen.getByPlaceholderText(/••••••••/i), {
+    fireEvent.change(screen.getByPlaceholderText(/Enter your password/i), {
       target: { value: "Abc12345" },
     });
     expect(screen.getByText(/Password looks good/i)).toBeInTheDocument();
