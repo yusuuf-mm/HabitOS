@@ -692,7 +692,7 @@ export function WeekCalendar({
                     {new Date(`${day.date}T00:00:00`).getDate()}
                   </span>
                   {sourceLabel && (
-                    <span className="mt-0.5 block truncate text-[8.5px] font-normal leading-tight text-muted-foreground">
+                    <span className="mt-0.5 block truncate text-xs font-normal leading-tight text-muted-foreground">
                       {sourceLabel}
                     </span>
                   )}
