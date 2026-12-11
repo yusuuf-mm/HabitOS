@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/state";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,12 +56,10 @@ export function BehaviorList({
 }: BehaviorListProps) {
   if (behaviors.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-12 text-center">
-        <p className="text-muted-foreground">No behaviors created yet</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Create your first behavior to get started
-        </p>
-      </div>
+      <EmptyState
+        title="No behaviors created yet"
+        message="Create your first behavior to get started"
+      />
     );
   }
 

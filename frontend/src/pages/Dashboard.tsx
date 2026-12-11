@@ -460,7 +460,7 @@ export default function Dashboard() {
             <Button
               variant="outline"
               size="sm"
-              className="h-8 w-8 rounded-full p-0"
+              className="h-11 w-11 rounded-full p-0"
               aria-label="Previous week"
               onClick={() => goWeek(-1)}
             >
@@ -470,7 +470,7 @@ export default function Dashboard() {
             <Button
               variant="outline"
               size="sm"
-              className="h-8 w-8 rounded-full p-0"
+              className="h-11 w-11 rounded-full p-0"
               aria-label="Next week"
               onClick={() => goWeek(1)}
             >

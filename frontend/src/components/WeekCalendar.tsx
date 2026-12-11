@@ -856,7 +856,7 @@ export function WeekCalendar({
                   }}
                   disabled={days.findIndex((d) => d.date === selectedDay.date) <= 0}
                   aria-label="Previous day"
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-card hover:text-foreground disabled:opacity-40"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card hover:text-foreground disabled:opacity-40"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
@@ -870,7 +870,7 @@ export function WeekCalendar({
                     days.findIndex((d) => d.date === selectedDay.date) >= days.length - 1
                   }
                   aria-label="Next day"
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-card hover:text-foreground disabled:opacity-40"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card hover:text-foreground disabled:opacity-40"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>

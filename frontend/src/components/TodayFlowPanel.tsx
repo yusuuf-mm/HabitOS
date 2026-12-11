@@ -429,7 +429,7 @@ export function TodayFlowPanel({
                         : `Complete ${s.title}`
                   }
                   className={cn(
-                    "tactile-press flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "tactile-press flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     released
                       ? "cursor-not-allowed border-zinc-400/60"
                       : s.completed
