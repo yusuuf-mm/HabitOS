@@ -36,10 +36,6 @@ export function LifeMap({ objectives, unavailable = false }: LifeMapProps) {
         Each orb is an objective&apos;s share of the plans for this week, averaged across all seven days.
       </p>
       <div className="relative mx-auto mt-2 max-w-[340px]">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 rounded-full bg-accent/10 blur-2xl motion-safe:animate-pulse"
-        />
         <svg
           viewBox={`0 0 ${VIEW_W} 280`}
           className="relative w-full"
@@ -47,29 +43,21 @@ export function LifeMap({ objectives, unavailable = false }: LifeMapProps) {
           aria-label="Objectives for this week"
         >
           <circle cx={CX} cy={CY} r={ORBIT_R} fill="none" stroke="currentColor" strokeWidth="1" className="text-border" />
-          <circle cx={CX} cy={CY} r={34} fill="currentColor" className="text-accent" />
-          <g transform={`translate(${CX - 12} ${CY - 12})`}>
-            <HabitOSLogo width={24} height={24} className="text-accent-foreground" />
-          </g>
-          {objectives.map((obj, i) => {
-            const objective = resolveObjective(obj.name);
-            const angle = (i / objectives.length) * Math.PI * 2 - Math.PI / 2;
-            const x = CX + ORBIT_R * Math.cos(angle);
-            const y = CY + ORBIT_R * Math.sin(angle);
-            const r = Math.max(10, Math.min(22, 10 + obj.share * 40));
-            // Labels sit under the orb with a middle anchor, clamped inside the
-            // viewBox so long objective names cannot be clipped at the edges.
-            const labelX = Math.max(52, Math.min(VIEW_W - 52, x));
-            const labelY = y < CY ? y - r - 7 : y + r + 13;
-            return (
-              <g key={obj.name}>
+          <g aria-hidden="true">
+            {objectives.map((obj, i) => {
+              const objective = resolveObjective(obj.name);
+              const angle = (i / objectives.length) * Math.PI * 2 - Math.PI / 2;
+              const x = CX + ORBIT_R * Math.cos(angle);
+              const y = CY + ORBIT_R * Math.sin(angle);
+              const r = Math.max(10, Math.min(22, 10 + obj.share * 40));
+              return (
                 <svg
+                  key={obj.name}
                   x={x - r}
                   y={y - r}
                   width={r * 2}
                   height={r * 2}
                   viewBox="0 0 16 16"
-                  aria-hidden="true"
                 >
                   <ObjectiveShape
                     shape={objective.shape}
@@ -78,17 +66,13 @@ export function LifeMap({ objectives, unavailable = false }: LifeMapProps) {
                     size={16}
                   />
                 </svg>
-                <text
-                  x={labelX}
-                  y={labelY}
-                  textAnchor="middle"
-                  className="fill-foreground text-[10px] font-medium"
-                >
-                  {obj.name} {Math.round(obj.share * 100)}%
-                </text>
-              </g>
-            );
-          })}
+              );
+            })}
+          </g>
+          <circle cx={CX} cy={CY} r={34} fill="currentColor" className="text-accent" />
+          <g transform={`translate(${CX - 12} ${CY - 12})`}>
+            <HabitOSLogo width={24} height={24} className="text-accent-foreground" />
+          </g>
         </svg>
       </div>
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">

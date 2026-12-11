@@ -318,17 +318,20 @@ export function ScheduleView({
             >
               <div className="flex items-center gap-3.5 min-w-0">
                 <button
+                  type="button"
+                  aria-label={`${block.isCompleted ? "Mark incomplete" : "Mark complete"}: ${block.behaviorName}`}
+                  aria-pressed={block.isCompleted}
                   onClick={() =>
                     block.isCompleted
                       ? onMarkIncomplete?.(block.id)
                       : onMarkComplete?.(block.id)
                   }
-                  className="shrink-0 transition-all duration-200 active:scale-90"
+                  className="motion-item shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   {block.isCompleted ? (
-                    <CheckCircle2 className="h-5 w-5 text-success" />
+                    <CheckCircle2 className="motion-check h-5 w-5 text-success" />
                   ) : (
-                    <Circle className="h-5 w-5 text-muted-foreground/40 hover:text-accent" />
+                    <Circle className="h-5 w-5 text-muted-foreground/40 transition-colors hover:text-accent" />
                   )}
                 </button>
 
